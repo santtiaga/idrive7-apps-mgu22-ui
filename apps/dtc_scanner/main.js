@@ -879,6 +879,53 @@ mgu.run({
                 .forEach((x, i) => cv.text(x, 1064, 384 + i * 26, 17, i === 4 ? t.text : t.dim));
         }
 
+        // Material Expressive settings live in this app's canvas. They write the same
+        // persisted Settings keys as the native HMI settings screen; no diagnostic
+        // transport or scan state is owned by this presentation layer.
+        let settingsOpen = false;
+        function drawSettings(cv, t) {
+            cv.fillRect(0, 0, W, H, t.bg);
+            UI.panel(cv, t, 24, 22, 1552, 476, 'Scanner settings');
+            cv.text('Changes are saved immediately', 58, 91, 19, t.dim);
+            const left = 58, right = 1542, rowH = 82, top = 118;
+            const settingRow = (i, title, description, key) => {
+                const y = top + i * rowH;
+                cv.text(title, left, y + 29, 25, t.text, { font: 'bold' });
+                cv.text(description, left, y + 56, 17, t.dim);
+                if (i < 3) cv.fillRect(left, y + 70, right - left, 1, withAlpha(t.tick, 0.28));
+                return y;
+            };
+            const save = (key, value) => {
+                settings.set(key, value, 'user');
+                changed();
+            };
+            const scopeY = settingRow(0, 'Fault memory', 'Choose which stored faults are included in a scan', 'scope');
+            material.drawSegmentedControl(cv, t, { x: 1130, y: scopeY + 5, w: 360, h: 48 }, {
+                key: 'settings:scope', value: settings.get('scope'),
+                items: [{ label: 'Current', value: 'current' }, { label: 'Incl. history', value: 'all' }],
+                onChange: (value) => save('scope', value),
+            });
+            const infoY = settingRow(1, 'Info memory', 'Also request the additional information-memory records', 'info');
+            material.drawSwitch(cv, t, { x: 1410, y: infoY + 5, w: 76, h: 48 }, {
+                key: 'settings:info', checked: !!settings.get('info'),
+                onChange: (value) => save('info', value),
+            });
+            const autoY = settingRow(2, 'Scan on open', 'Start a scan automatically when Fault Scanner is opened', 'autoScan');
+            material.drawSwitch(cv, t, { x: 1410, y: autoY + 5, w: 76, h: 48 }, {
+                key: 'settings:autoScan', checked: !!settings.get('autoScan'),
+                onChange: (value) => save('autoScan', value),
+            });
+            const plausY = settingRow(3, 'Plausibility checks', 'Watch vehicle signals for values that do not agree or arrive late', 'plausibility');
+            material.drawSwitch(cv, t, { x: 1410, y: plausY + 5, w: 76, h: 48 }, {
+                key: 'settings:plausibility', checked: settings.get('plausibility') !== false,
+                onChange: (value) => save('plausibility', value),
+            });
+            material.drawButton(cv, t, { x: 1360, y: 430, w: 150, h: 46 }, {
+                key: 'settings:close', label: 'Done', variant: 'filled', radius: 'full',
+                onClick: () => { settingsOpen = false; changed(); },
+            });
+        }
+
         let drawn = -1;
         async function render(force) {
             material.beginFrame(Date.now());
@@ -891,6 +938,12 @@ mgu.run({
             const cv = ctx.canvas(W, H).clear(t.bg);
             const fp0 = pageCount() - TAIL;
             scrolls = !!cv.own;
+            if (settingsOpen && cv.own) {
+                drawSettings(cv, t);
+                header(cv, t);
+                await ui.image('MAIN_GFX', cv);
+                return;
+            }
             perPage = PER_PAGE + Math.floor((G.pageBottom(cv) - G.BOTTOM) / 47);     // rows of 47 px (drawCC; drawFaults' are 46)
             const fp = pageCount() - TAIL;
             // fewer or more fault pages now (the room below the page came or went): Check Control and Control
@@ -909,6 +962,7 @@ mgu.run({
             await ui.image('MAIN_GFX', cv);
         }
 
+        ui.onClick('BTN_SETTINGS', () => { settingsOpen = true; changed(); });
         ui.onClick('BTN_SCAN', () => { doScan(); });
         ui.onClick('BTN_CLEAR', () => { doClear(); });
         // on the Faults page where the kit runs the screen (a fault tapped opens its details)
