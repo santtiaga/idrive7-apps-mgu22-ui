@@ -1,0 +1,69 @@
+'use strict';
+
+const assert = require('assert');
+const { MaterialUI, components } = require('../runtime/material');
+
+function recorder() {
+    const calls = [], targets = [];
+    const cv = {};
+    ['roundRect','strokeRoundRect','circle','arc','line','text','clip','noclip'].forEach((name) => {
+        cv[name] = (...args) => { calls.push([name].concat(args)); return cv; };
+    });
+    cv.target = (...args) => { targets.push(args); return cv; };
+    cv.calls = calls; cv.targets = targets;
+    return cv;
+}
+
+const theme = {
+    accent: '#8ab4f8', onAccent: '#10243b', onSurface: '#edf1f7',
+    onSurfaceVariant: '#b8c2d1', outline: '#727d8b',
+    outlineVariant: '#4b5665', surfaceContainerLow: '#1c222c',
+    surfaceContainerHighest: '#343d49',
+};
+const rect = { x: 10, y: 20, w: 160, h: 48 };
+const ui = new MaterialUI();
+const cv = recorder();
+
+let clicks = 0;
+ui.beginFrame(1000);
+ui.drawButton(cv, theme, rect, { key: 'b', label: 'Continue', onClick: () => clicks++ });
+assert.strictEqual(cv.targets.length, 1);
+ui.pointerEvent(1, 40, 40);
+assert.strictEqual(ui.getState('b').pressed, true);
+ui.beginFrame(1016);
+assert(ui.pressProgress('b') > 0);
+ui.pointerEvent(3, 40, 40);
+cv.targets[0][4]();
+assert.strictEqual(clicks, 1);
+assert(ui.getRipple('b'));
+ui.beginFrame(1500);
+assert.strictEqual(ui.getRipple('b'), null);
+
+// Each control is controlled by its caller and reports the requested next value.
+let switchValue = null, checkboxValue = null, radioValue = null, segmentValue = null;
+const cv2 = recorder();
+components.switchControl(cv2, theme, rect, { key: 's', checked: false, onChange: (v) => { switchValue = v; } }, ui);
+components.checkbox(cv2, theme, rect, { key: 'c', checked: false, onChange: (v) => { checkboxValue = v; } }, ui);
+components.radio(cv2, theme, rect, { key: 'r', value: 'diesel', checked: false, onChange: (v) => { radioValue = v; } }, ui);
+components.segmentedControl(cv2, theme, rect, {
+    key: 'seg', value: 'one', items: [{ label: 'One', value: 'one' }, { label: 'Two', value: 'two' }],
+    onChange: (v) => { segmentValue = v; },
+}, ui);
+assert.strictEqual(cv2.targets.length, 5);
+cv2.targets[0][4](); assert.strictEqual(switchValue, true);
+cv2.targets[1][4](); assert.strictEqual(checkboxValue, true);
+cv2.targets[2][4](); assert.strictEqual(radioValue, 'diesel');
+cv2.targets[4][4](); assert.strictEqual(segmentValue, 'two');
+
+// Disabled controls have no hit target.
+const cv3 = recorder();
+components.button(cv3, theme, rect, { key: 'disabled', label: 'Unavailable', disabled: true, onClick: () => { throw new Error('disabled action fired'); } }, ui);
+assert.strictEqual(cv3.targets.length, 0);
+
+// Focus state is available to the renderer and all components can draw through the Recorder API.
+ui.setFocused('b');
+assert.strictEqual(ui.getState('b').focused, true);
+assert(cv.calls.some((c) => c[0] === 'clip'));
+assert(cv.calls.some((c) => c[0] === 'circle'));
+
+process.stdout.write('material components and feedback: OK\\n');
