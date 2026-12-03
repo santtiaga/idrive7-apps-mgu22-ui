@@ -28,7 +28,7 @@ function register(cv, ui, key, rect, props, activate) {
 function overlay(cv, rect, state, ui, key, theme, now) {
     const accent = colour(theme, 'accent', '#8ab4f8');
     const on = colour(theme, 'onSurface', '#edf1f7');
-    if (state.pressed) feedback.drawStateLayer(cv, rect, 'pressed', on);
+    if (state.pressed) feedback.drawStateLayer(cv, rect, 'pressed', on, ui ? 0.04 + 0.12 * ui.pressProgress(key) : 0.16);
     else if (state.hovered) feedback.drawStateLayer(cv, rect, 'hovered', on);
     if (state.focused) feedback.drawFocusRing(cv, rect, accent, 2);
     if (ui) {
