@@ -49,6 +49,19 @@ async function run(app, software, browser) {
             const place = /place\s+(-?\d+),(-?\d+)\s+(\d+)x(\d+)/.exec(placeText || '');
             assert(place, 'renderer placement is available: ' + placeText);
             const ox = Number(place[1]), oy = Number(place[2]);
+            process.stdout.write('Material Lab touch placement: ' + placeText + '\\n');
+            await page.evaluate(() => {
+                window.__stagePointerDown = 0;
+                window.__touchMessages = [];
+                document.querySelector('#stage').addEventListener('pointerdown', () => { window.__stagePointerDown++; }, true);
+                const original = WebSocket.prototype.send;
+                WebSocket.prototype.send = function (data) {
+                    if (typeof data === 'string') {
+                        try { const message = JSON.parse(data); if (message.t === 'touch') window.__touchMessages.push(message); } catch (e) {}
+                    }
+                    return original.call(this, data);
+                };
+            });
             const points = [
                 [137, 141], [137, 275], [345, 275], [671, 275], [1184, 275],
             ];
@@ -57,6 +70,14 @@ async function run(app, software, browser) {
                     screen.y + (oy + p[1]) * screen.height / 720);
                 await sleep(300);
             }
+            const touchStats = await page.evaluate(() => ({ down: window.__stagePointerDown, messages: window.__touchMessages }));
+            process.stdout.write('Material Lab pointer events: ' + touchStats.down + ', touch messages: ' + touchStats.messages.length + '\\n');
+            assert.strictEqual(touchStats.down, points.length, 'all component pointer downs reached the emulator page');
+            assert(touchStats.messages.length >= points.length * 2, 'touch down/up messages reached the renderer');
+            await waitFor(async () => {
+                const log = await page.locator('#log').textContent().catch(() => '');
+                return ['button filled clicked', 'switch false', 'checkbox false', 'radio sport', 'segment live'].every((s) => log.indexOf(s) >= 0);
+            }, 15000, 'all five Material components activated');
             const interactive = path.join(out, 'material_lab-gpu-interactions.png');
             await page.locator('#stage').screenshot({ path: interactive, animations: 'disabled' });
             assert(fs.statSync(interactive).size > 10000, 'interactive screenshot unexpectedly small');
