@@ -28,6 +28,16 @@ class MaterialUI {
         this.lastFrameAt = this.now;
         this.pressSprings.forEach((spring) => spring.update(dt));
     }
+    /** True while a spring or ripple still needs another rendered frame. */
+    hasActiveEffects() {
+        let active = false;
+        this.pressSprings.forEach((spring) => { if (!spring.settled) active = true; });
+        this.ripples.forEach((ripple, key) => {
+            if (this.now - ripple.startedAt >= ripple.duration) this.ripples.delete(key);
+            else active = true;
+        });
+        return active;
+    }
     pressProgress(key) {
         const spring = this.pressSprings.get(String(key));
         return spring ? spring.value : 0;
