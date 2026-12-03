@@ -62,10 +62,16 @@ class MaterialUI {
         } else if (phase === 2 && this.pointer.down) {
             if (this.pressedKey) { const active = !!(hit && hit[0] === this.pressedKey); this.states.set(this.pressedKey, { pressed: active }); this._pressSpring(this.pressedKey).setTarget(active ? 1 : 0); }
         } else if (phase === 3) {
-            if (this.pressedKey) { this.states.set(this.pressedKey, { pressed: false }); this._pressSpring(this.pressedKey).setTarget(0); }
+            const key = this.pressedKey;
+            const item = key && this.rects.get(key);
+            const activate = !!(item && hit && hit[0] === key);
+            if (key) { this.states.set(key, { pressed: false }); this._pressSpring(key).setTarget(0); }
             this.pressedKey = null;
             this.pointer.down = false;
+            if (activate && item.activate) item.activate();
+            return !!key;
         }
+        return phase === 1 ? !!hit : !!this.pressedKey;
     }
     activate(key, rect, callback) {
         const id = String(key);
