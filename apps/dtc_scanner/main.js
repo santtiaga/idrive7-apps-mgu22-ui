@@ -140,7 +140,7 @@ mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
         // Presentation-only interaction layer; diagnostic state and transport stay independent.
-        const material = new MaterialUI();
+        const material = new MaterialUI({ onError: (error) => log.warn('Material UI action: ' + (error && error.message || error)) });
         // nothing on the car's buses while nobody is on the page: the diagnostic link is opened when the page is first
         // shown, the Check Control watches run only while it shows (watching the cluster's interface disturbed
         // another app), and a scan left half way stops after the request under way
