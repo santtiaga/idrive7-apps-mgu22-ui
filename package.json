@@ -3,6 +3,6 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "test:web:dtc": "node kit/tools/emu.js dtc_scanner"
+    "test:web:dtc": "node kit/tools/emu.js dtc_scanner --preview-only"
   }
 }
