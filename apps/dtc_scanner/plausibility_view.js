@@ -43,7 +43,7 @@ function wrap(cv, s, size, w, n) {
 function card(cv, t, x, y, w, h, id, c, chart) {
     UI.panel(cv, t, x, y, w, h, NAMES[id]);
     const col = stateColor(t, c.state);
-    G.pill(cv, t, x + w - 132, y + 14, 112, 28, c.state, { color: col, size: 15 });
+    UI.pill(cv, t, x + w - 132, y + 14, 112, 28, c.state, { color: col, size: 15 });
     wrap(cv, c.reason, 16, w - 40, 2).forEach((l, i) => cv.text(l, x + 20, y + 64 + i * 19, 16, i === 0 && c.state !== 'OK' ? col : t.dim));
     chart(x + 12, y + 92, w - 28, h - 98);
 }
@@ -134,7 +134,7 @@ function historyPage(cv, t, s, o) {
         const y = 362 + i * 36;
         if (i % 2) cv.fillRect(36, y - 22, 1528, 32, withAlpha('#ffffff', 0.03));
         cv.text(clock(e.t), 48, y, 18, t.text);
-        G.pill(cv, t, 150, y - 18, 84, 24, e.state, { color: stateColor(t, e.state), size: 13 });
+        UI.pill(cv, t, 150, y - 18, 84, 24, e.state, { color: stateColor(t, e.state), size: 13 });
         cv.text(NAMES[e.id], 254, y, 18, t.text, { font: 'bold' });
         cv.text(wrap(cv, e.reason, 16, 1050, 1)[0], 500, y, 16, t.dim);
     });
