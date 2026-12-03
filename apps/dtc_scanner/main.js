@@ -38,6 +38,7 @@ const path = require('path');
 const mgu = require('./kit/mgu');
 const { withAlpha } = require('./kit/canvas');
 const G = require('./kit/gauges');
+const UI = require('./mgu22_visual');
 const { fitText } = require('./kit/text-layout');
 const { diagnosticText } = require('./diagnostic-text');
 const { t: translateUI, plural } = require('./kit/i18n');
@@ -576,7 +577,7 @@ mgu.run({
         /** Tile i of the four across the top: 16 apart, the last one ending where the list's panel does (1576). */
         function tile(cv, t, i, label, value, sub, col) {
             const w = (1552 - 3 * 16) / 4, x = 24 + i * (w + 16);
-            G.panel(cv, t, x, 44, w, 115, label);
+            UI.panel(cv, t, x, 44, w, 115, label);
             cv.text(value, x + 18, 142, 64, col, { font: 'num' });
             if (sub) cv.text(sub, x + w - 18, 142, 22, t.dim, { align: 'right' });
         }
@@ -585,7 +586,7 @@ mgu.run({
         function header(cv, t) {
             const fp = pageCount() - TAIL, sel = page < fp ? 0 : page <= fp + 2 ? page - fp + 1 : 4, pl = page - fp - 3;
             const demoBadge = pl >= 0 ? plDemo() : (scan && scan.demo || (!scan && useDemo()));
-            G.frame(cv, t, ['Faults' + (fp > 1 ? '  ' + (Math.min(page, fp - 1) + 1) + '/' + fp : ''), 'Check Control', 'Control units', 'Bus',
+            UI.frame(cv, t, ['Faults' + (fp > 1 ? '  ' + (Math.min(page, fp - 1) + 1) + '/' + fp : ''), 'Check Control', 'Control units', 'Bus',
                 'Plausibility' + (pl >= 0 ? '  ' + (pl + 1) + '/3' : '')], sel, [demoBadge && { text: 'DEMO' }]);
         }
 
@@ -600,10 +601,10 @@ mgu.run({
         }
 
         function listPanel(cv, t, title, buttons) {
-            const p = G.panel(cv, t, 24, 176, 1552, 336, title);
+            const p = UI.panel(cv, t, 24, 176, 1552, 336, title);
             // the page's buttons right after its title, centred on it (where the kit runs the screen; else the bar's)
             let bx = 42 + cv.textWidth(String(title), 26, { font: 'bold' }) + 28;
-            (buttons || []).forEach((b) => { bx += G.button(cv, t, bx, 189, 0, 40, b.label, b.run, b) + 12; });
+            (buttons || []).forEach((b) => { bx += UI.button(cv, t, bx, 189, 0, 40, b.label, b.run, b) + 12; });
             let right = msg;
             if (!right && scan) {
                 const c = diff();
@@ -773,7 +774,7 @@ mgu.run({
         function drawDetail(cv, t) {
             const d = detail, s = statusInfo(d.status), col = t[s.sev] || t.dim, c = d.ctx;
             // the fault: code, its unit, its text, and Back / Read again where the kit runs the screen
-            G.panel(cv, t, 24, 44, 1552, 120, null);
+            UI.panel(cv, t, 24, 44, 1552, 120, null);
             cv.roundRect(48, 62, 170, 34, 6, withAlpha(col, 0.22));
             cv.text(s.label, 133, 87, 20, col, { align: 'center', font: 'bold', spacing: 0.3 });
             cv.text(d.code, 240, 92, 38, t.text, { font: 'bold', spacing: 0.3 });
@@ -784,11 +785,11 @@ mgu.run({
             let bx = 1552;
             [{ label: 'Back', run: () => { detail = null; changed(); }, key: 'dback' },
                 { label: d.reading ? 'Reading...' : 'Read again', run: () => readDetail(d, true), key: 'dagain', busy: d.reading || (scan && scan.demo) }]
-                .forEach((b) => { const w = cv.own ? Math.max(40 * 2.4, cv.textWidth(b.label, 40 * 0.36, { font: 'bold', spacing: 0.3 }) + 40 * 0.9) : 0; bx -= w; G.button(cv, t, bx, 60, w, 40, b.label, b.run, b); bx -= 12; });
+                .forEach((b) => { const w = cv.own ? Math.max(40 * 2.4, cv.textWidth(b.label, 40 * 0.36, { font: 'bold', spacing: 0.3 }) + 40 * 0.9) : 0; bx -= w; UI.button(cv, t, bx, 60, w, 40, b.label, b.run, b); bx -= 12; });
             if (!cv.own) cv.text('Fault details: the next fault.  Next page: back', 1552, 92, 18, t.dim, { align: 'right' });
 
             // the status byte, bit by bit (standard, so it can be said in words)
-            G.panel(cv, t, 24, 176, 500, 336, 'Status, in words');
+            UI.panel(cv, t, 24, 176, 500, 336, 'Status, in words');
             CTX.statusBits(d.status).forEach((b, i) => {
                 const y = 250 + i * 33;
                 cv.circle(56, y - 7, 8, b.on ? (i === 0 || i === 7 ? t.crit : i === 3 || i === 2 ? t.warn : t.accent) : withAlpha(t.dim, 0.35));
@@ -797,7 +798,7 @@ mgu.run({
             });
 
             // snapshot records: what was measured when the fault was stored
-            const sp = G.panel(cv, t, 540, 176, 560, 336, 'Snapshot records');
+            const sp = UI.panel(cv, t, 540, 176, 560, 336, 'Snapshot records');
             const busyText = d.reading ? 'Reading from ' + ecuName(d.addr) + '...' : d.error || '';
             if (!c) {
                 cv.text(busyText || 'Not read yet', 564, 262, 20, d.error ? t.crit : t.dim);
@@ -825,7 +826,7 @@ mgu.run({
             }
 
             // extended data: kept as the unit sent it
-            G.panel(cv, t, 1116, 176, 460, 336, 'Extended data');
+            UI.panel(cv, t, 1116, 176, 460, 336, 'Extended data');
             if (!c) cv.text(d.reading ? 'Reading...' : '', 1140, 262, 20, t.dim);
             else {
                 const e = c.extended, nrc = c.refused.extended;
@@ -843,7 +844,7 @@ mgu.run({
             const demo = (scan && scan.demo) || (!scan && useDemo());
             const tm = demo ? (drawBus.demo || (drawBus.demo = CTX.demoTiming((scan ? scan.ecus : DEMO.ecus).map((e) => e.addr)))) : timing;
             const l = tm.list(), ps = tm.perSecond();
-            const p = G.panel(cv, t, 24, 44, 1000, 468, 'How fast each unit answers us');
+            const p = UI.panel(cv, t, 24, 44, 1000, 468, 'How fast each unit answers us');
             if (!l.length) {
                 ['No answers timed yet.', '', 'Each scan, fault detail or name lookup is timed:', 'scan once and come back here.']
                     .forEach((x, i) => cv.text(x, 48, 130 + i * 32, 21, i ? t.dim : t.text, { font: i ? 'label' : 'bold' }));
@@ -865,12 +866,12 @@ mgu.run({
                 });
                 cv.text('Bar: the average answer time. White tick: the slowest. "wait": the unit said it needs longer (NRC 78).', 48, 500, 16, t.dim);
             }
-            G.panel(cv, t, 1040, 44, 536, 250, 'Our requests a second');
+            UI.panel(cv, t, 1040, 44, 536, 250, 'Our requests a second');
             const peak = Math.max(4, Math.max.apply(null, ps));
             G.chart(cv, t, 1052, 104, 512, 180, { xMin: -60, xMax: 0, yMin: 0, yMax: Math.ceil(peak / 2) * 2, xFmt: (v) => (v ? v + ' s' : 'now'),
                 series: [{ pts: ps.map((n, i) => [i - 59, n]), color: t.accent, width: 2.5, fill: 0.18 }] });
             cv.text(ps.reduce((a, b) => a + b, 0) + ' in the last minute', 1556, 82, 16, t.dim, { align: 'right' });
-            G.panel(cv, t, 1040, 310, 536, 202, 'What this shows');
+            UI.panel(cv, t, 1040, 310, 536, 202, 'What this shows');
             ['Only how this app\'s own requests are answered:', 'from the moment one goes out until the unit', 'replies. The real load on the car\'s buses is', 'not visible to apps, so it is not shown here.', 'Nothing here sends anything by itself.']
                 .forEach((x, i) => cv.text(x, 1064, 384 + i * 26, 17, i === 4 ? t.text : t.dim));
         }
@@ -881,7 +882,7 @@ mgu.run({
             if (!force && !onPl && drawn === version && !gliding && phase !== 'scanning' && phase !== 'clearing') return;
             drawn = version;
             gliding = false;
-            const t = ctx.theme();
+            const t = UI.theme(ctx.theme());
             const cv = ctx.canvas(W, H).clear(t.bg);
             const fp0 = pageCount() - TAIL;
             scrolls = !!cv.own;
