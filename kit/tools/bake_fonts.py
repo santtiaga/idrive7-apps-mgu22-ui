@@ -28,7 +28,7 @@ GEAR = '0123456789NRPDSM-'
 LATIN_EXT = ''.join(chr(c) for c in range(0x00A0, 0x0250))
 CYRILLIC = ''.join(chr(c) for c in range(0x0400, 0x0530))
 M3_TEXT = TEXT + LATIN_EXT + CYRILLIC
-M3_DIGITS = DIGITS + LATIN_EXT + CYRILLIC
+M3_DIGITS = DIGITS + ''.join(chr(c) for c in list(range(65, 91)) + list(range(97, 123))) + LATIN_EXT + CYRILLIC
 
 FAMILIES = {
     # family: (file, variation(wdth,wght) or None, [(size, charset)])

@@ -31,6 +31,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
+          total_pixels = 0
           for family in ('m3_label', 'm3_medium', 'm3_bold', 'm3_light', 'm3_num'):
               data = json.loads((Path('kit/runtime/fonts') / (family + '.json')).read_text())
               assert data['family'] == family
@@ -38,7 +39,8 @@ jobs:
                   glyphs = size['glyphs']
                   for cp in (ord('A'), ord('Ж'), ord('ё'), ord('я'), ord('0')):
                       assert str(cp) in glyphs, (family, size['size'], cp)
-          print('Roboto Flex atlas coverage: OK')
+                  total_pixels += size['atlasW'] * size['atlasH']
+          print('Roboto Flex atlas coverage: OK; total alpha atlas pixels:', total_pixels)
           PY
       - name: Commit generated atlases
         run: |
