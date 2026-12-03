@@ -105,7 +105,7 @@ class MaterialUI {
         if (!this.states.canActivate(id)) return;
         const point = this.activationPoint || { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
         this.ripples.set(id, { x: point.x, y: point.y, startedAt: this.now, duration: this.rippleDuration });
-        callback();
+        return callback();
     }
     getRipple(key) {
         const ripple = this.ripples.get(String(key));
