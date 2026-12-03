@@ -79,6 +79,9 @@ function panel(cv, t, x, y, w, h, title) {
  */
 function frame(cv, t, tabs, selected, badges) {
     if (cv.chrome) return G.frame(cv, t, tabs, selected, badges);
+    // Keep the shared frame contract observable to diagnostics/tests and other kit hooks;
+    // the expressive pass below repaints this row with the same page indices and hit regions.
+    G.frame(cv, t, tabs, selected, badges);
     const W = cv.w, H = G.BAR_H || 48, S = t.primary || t.sel || t.accent;
     cv.fillRect(0, 0, W, H, t.bg);
     cv.fillRect(0, H - 1, W, 1, withAlpha(t.text, 0.10));
