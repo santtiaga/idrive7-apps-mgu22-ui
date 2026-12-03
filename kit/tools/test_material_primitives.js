@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const M = require('./runtime/material');
+const M = require('../runtime/material');
 
 const { shape, state, motion } = M;
 
