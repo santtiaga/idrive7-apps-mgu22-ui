@@ -75,6 +75,7 @@ jobs:
       - run: node kit/tools/test_car_gear.js
       - run: node kit/tools/test_dtc_idle.js
       - run: node kit/tools/test_faults_plausibility.js
+      - run: node kit/tools/test_m3_fonts.js
       - run: node kit/tools/test_dev_report.js
       - run: node kit/tools/test_dtc_texts.js
       - run: node kit/tools/test_signal_hunter.js
@@ -143,6 +144,7 @@ jobs:
       - run: node kit/tools/test_car_gear.js
       - run: node kit/tools/test_dtc_idle.js
       - run: node kit/tools/test_faults_plausibility.js
+      - run: node kit/tools/test_m3_fonts.js
       - run: node kit/tools/test_dev_report.js
       - run: node kit/tools/test_signals_poll.js
       - run: node kit/tools/test_redline_dmegear.js
