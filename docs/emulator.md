@@ -22,6 +22,13 @@ node kit/tools/emu.js redline          # then open http://localhost:8077
 The server answers this computer only (127.0.0.1), and only pages it serves itself, because it
 can rebuild and restart apps.
 
+## DTC Scanner quick start
+
+For the DTC Scanner's browser test, run `npm run test:web:dtc` from the repository root.
+It starts the same live emulator with `dtc_scanner` selected. See
+[`apps/dtc_scanner/WEB_TEST.md`](../apps/dtc_scanner/WEB_TEST.md) for the DTC-specific
+demo mode, test coverage and the boundary between simulated diagnostics and real vehicle tests.
+
 ## What it is
 
 The page draws every frame with the car's own draw engine: `kit/renderd/src/gfx.c`, compiled
