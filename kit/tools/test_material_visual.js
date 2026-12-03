@@ -25,11 +25,17 @@ async function run(app, software, browser) {
     const port = software ? 8079 : 8078;
     const args = [path.join(root, 'kit/tools/emu.js'), app, '--preview-only', '--port', String(port)];
     if (software) args.push('--no-touch');
-    const child = spawn(process.execPath, args, { cwd: root, stdio: 'ignore' });
+    let emulatorOutput = '';\n    const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });\n    child.stdout.on('data', (d) => { emulatorOutput += d.toString(); });\n    child.stderr.on('data', (d) => { emulatorOutput += d.toString(); });
     const page = await browser.newPage({ viewport: { width: 2560, height: 1080 }, deviceScaleFactor: 1 });
     try {
         await page.goto('http://127.0.0.1:' + port, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-        await waitFor(async () => page.locator('#status').evaluate((e) => e.classList.contains('running')).catch(() => false), 180000, app + ' app running');
+        try {
+            await waitFor(async () => page.locator('#status').evaluate((e) => e.classList.contains('running')).catch(() => false), 180000, app + ' app running');
+        } catch (error) {
+            const status = await page.locator('#status').textContent().catch(() => 'status unavailable');
+            process.stderr.write('Emulator status: ' + status + '\\n' + emulatorOutput + '\\n');
+            throw error;
+        }
         if (software) {
             await waitFor(async () => page.locator('#soft').evaluate((e) => !e.hidden && e.complete && e.naturalWidth > 0).catch(() => false), 30000, app + ' software frame');
         } else {
