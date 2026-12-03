@@ -1,140 +1,135 @@
 'use strict';
 
 /**
- * DTC Scanner MGU22 visual layer.
+ * DTC Scanner visual system: Material 3 Expressive principles adapted to the
+ * fixed 1600 x 520 MGU canvas and BMW's native HMI.
  *
- * The research branch establishes the application-surface topology and state
- * boundaries (PanelBasic / SelectionBar / Functionbar). The shared PanelBasic
- * masks and palette values are not currently present as usable extracted assets,
- * so this renderer reproduces the verified layered/faceted structure without
- * claiming pixel-identical OEM textures or inventing registry colours.
+ * This is a presentation-only layer. It does not own state, navigation,
+ * diagnostic transport, storage or hit testing. Buttons still delegate to the
+ * kit so confirmation, controller focus and touch targets remain unchanged.
  *
- * This module is deliberately presentation-only. It delegates input buttons to
- * the existing gauges implementation and returns the same panel geometry shape.
+ * The M3 treatment uses tonal surface roles, expressive rounded geometry,
+ * pill-shaped actions/statuses and a clear selected-tab container. It is not
+ * an Android Compose runtime and does not claim pixel parity with Google's SDK.
  */
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 
 function theme(source) {
     const t = Object.assign({}, source);
-    // Neutral graphite application surfaces; retain the selected theme's semantic
-    // warning/error/temperature colours and its user-selected accent.
-    const focus = source.accent2 || source.accent;
-    t.bg = '#080a0d';
-    t.panelTop = '#15191d';
-    t.panelBottom = '#0c1013';
-    t.panelEdge = '#30383e';
-    t.track = '#252c31';
-    t.tick = '#465159';
-    t.text = source.text || '#f2f5f6';
-    t.dim = '#98a3aa';
-    t.accent = focus;
-    t.accent2 = focus;
-    t.sel = focus;
-    t.selText = t.text;
-    t.glow = withAlpha(focus, 0.18);
-    t.stripes = [focus];
+    const primary = source.accent2 || source.accent || '#a8c7fa';
+
+    // Material-style dark color roles. Vehicle warning/error semantics remain
+    // sourced from the app's established theme rather than being recoloured.
+    t.bg = '#101319';
+    t.panelTop = '#1c222c';
+    t.panelBottom = '#171d26';
+    t.panelEdge = '#343d49';
+    t.track = '#2b333f';
+    t.tick = '#4b5665';
+    t.text = source.text || '#edf1f7';
+    t.dim = '#b7c1ce';
+    t.accent = primary;
+    t.accent2 = source.accent || primary;
+    t.sel = primary;
+    t.selText = '#10151d';
+    t.glow = withAlpha(primary, 0.16);
+    t.stripes = [primary];
+    t.surface = '#1c222c';
+    t.surfaceContainer = '#222a35';
+    t.surfaceContainerHigh = '#293341';
+    t.surfaceVariant = '#343d49';
+    t.outline = '#46515f';
+    t.onSurface = t.text;
+    t.onSurfaceVariant = t.dim;
+    t.primary = primary;
+    t.onPrimary = t.selText;
+    t.ok = source.ok || '#69d6a0';
     return t;
 }
 
+/** Rounded tonal surface with a restrained lift and an inset outline. */
 function panel(cv, t, x, y, w, h, title) {
     x = Math.round(x); y = Math.round(y); w = Math.round(w);
     h = Math.round(h + (y + h >= 500 && cv.extra ? cv.extra : 0));
-    const cut = 7;
-    const edge = t.panelEdge || '#30383e';
-    const body = t.panelTop || '#15191d';
-    const inset = '#0d1114';
+    const r = Math.min(20, Math.floor(h / 2), Math.floor(w / 2));
+    const surface = t.surfaceContainer || t.panelTop || '#1c222c';
+    const edge = t.outline || t.panelEdge || '#343d49';
 
-    // Independent edge, shadow, body and corner facets: a restrained browser
-    // equivalent of the recovered PanelBasic mesh composition.
-    cv.quad([
-        [x + cut, y + 2], [x + w - cut, y + 2],
-        [x + w, y + cut + 2], [x + w, y + h - cut],
-        [x + w - cut, y + h], [x + cut, y + h],
-        [x, y + h - cut], [x, y + cut]
-    ], withAlpha('#000000', 0.30));
-    cv.quad([
-        [x + cut, y], [x + w - cut, y],
-        [x + w, y + cut], [x + w, y + h - cut],
-        [x + w - cut, y + h], [x + cut, y + h],
-        [x, y + h - cut], [x, y + cut]
-    ], edge);
-    cv.quad([
-        [x + cut + 1, y + 1], [x + w - cut - 1, y + 1],
-        [x + w - 1, y + cut + 1], [x + w - 1, y + h - cut - 1],
-        [x + w - cut - 1, y + h - 1], [x + cut + 1, y + h - 1],
-        [x + 1, y + h - cut - 1], [x + 1, y + cut + 1]
-    ], body);
-    // A quiet inset header surface; the thin divider keeps content hierarchy
-    // without turning every data row into a separate card.
+    // A soft elevation shadow, tonal body and hairline outline.
+    cv.roundRect(x + 1, y + 3, w - 2, h - 1, r, withAlpha('#000000', 0.28));
+    cv.roundRect(x, y, w, h, r, edge);
+    cv.roundRect(x + 1, y + 1, w - 2, h - 2, Math.max(2, r - 1), surface);
+    cv.roundRect(x + 2, y + 2, w - 4, Math.max(2, Math.min(5, h - 4)), Math.max(2, r - 2),
+        withAlpha('#ffffff', 0.025));
+
     if (title) {
-        cv.fillRect(x + 12, y + 52, w - 24, 1, withAlpha('#ffffff', 0.10));
-        cv.fillRect(x + 12, y + 1, Math.min(42, w - 24), 2, t.sel || t.accent);
-        cv.text(String(title), x + 18, y + 36, 25, t.text, { font: 'bold' });
-    } else {
-        cv.fillRect(x + 12, y + 1, Math.min(42, w - 24), 2, withAlpha(t.sel || t.accent, 0.65));
+        // M3-like title hierarchy: small primary marker, prominent label,
+        // tonal divider. Short panels keep their title clear of the content.
+        cv.roundRect(x + 16, y + 17, 5, 20, 2.5, t.primary || t.accent);
+        cv.text(String(title), x + 32, y + 36, 25, t.onSurface || t.text, { font: 'bold' });
+        if (h > 70) cv.fillRect(x + 18, y + 52, w - 36, 1, withAlpha(t.text, 0.09));
     }
-    cv.fillRect(x + 2, y + h - 2, w - 4, 1, withAlpha('#000000', 0.22));
-    cv.fillRect(x + 2, y + 2, 1, h - 4, withAlpha('#ffffff', 0.035));
     return { x, y, w, h };
 }
 
+/**
+ * Parent navigation. Native MGU chrome keeps its original hit-test contract;
+ * the software preview uses an expressive selected pill and tonal badges.
+ */
 function frame(cv, t, tabs, selected, badges) {
-    // Preserve the renderer's native HMI chrome contract. In software/browser
-    // preview, draw a five-item SelectionBar-style parent state.
     if (cv.chrome) return G.frame(cv, t, tabs, selected, badges);
-    const W = cv.w, H = G.BAR_H || 48;
-    const S = t.sel || t.accent;
+    const W = cv.w, H = G.BAR_H || 48, S = t.primary || t.sel || t.accent;
     cv.fillRect(0, 0, W, H, t.bg);
-    cv.fillRect(0, H - 1, W, 1, withAlpha('#ffffff', 0.13));
+    cv.fillRect(0, H - 1, W, 1, withAlpha(t.text, 0.10));
+
     const labels = (tabs || []).map(String);
-    const rightReserve = (badges || []).filter(Boolean).reduce((sum, b) => sum + cv.textWidth(String(b.text), 16) + 28, 0);
-    const left = 18, usable = Math.max(0, W - left * 2 - rightReserve);
+    const rightReserve = (badges || []).filter(Boolean)
+        .reduce((sum, b) => sum + cv.textWidth(String(b.text), 16) + 32, 0);
+    const left = 16, usable = Math.max(0, W - left * 2 - rightReserve);
     const slot = usable / Math.max(1, labels.length);
     cv.tabRects = [];
+
     labels.forEach((label, i) => {
         const x = left + i * slot, active = i === selected;
-        cv.tabRects.push({ i, x, y: 0, w: slot, h: H });
+        cv.tabRects.push({ i, x, y: 3, w: slot, h: H - 6 });
         if (active) {
-            // Selection belongs to the parent item; icon/label artwork does not swap.
-            cv.quad([[x + 2, 5], [x + slot - 2, 5], [x + slot - 7, H - 5], [x + 7, H - 5]],
-                withAlpha(S, 0.12));
-            cv.fillRect(x + 12, H - 3, slot - 24, 2, S);
+            cv.roundRect(x + 5, 4, slot - 10, H - 8, (H - 8) / 2, withAlpha(S, 0.22));
+            cv.strokeRoundRect(x + 5, 4, slot - 10, H - 8, (H - 8) / 2, 1, withAlpha(S, 0.42));
         }
-        cv.text(label, x + slot / 2, 28, 20, active ? t.text : t.dim,
-            { align: 'center', font: active ? 'bold' : 'label', spacing: 0.2 });
-        if (i && i < labels.length) cv.fillRect(x, 10, 1, H - 20, withAlpha('#ffffff', 0.07));
+        cv.text(label, x + slot / 2, 29, 20, active ? t.text : t.dim,
+            { align: 'center', font: active ? 'bold' : 'label', spacing: 0.1 });
     });
-    let bx = W - 18;
+
+    let bx = W - 16;
     (badges || []).filter(Boolean).slice().reverse().forEach((b) => {
-        const label = String(b.text), bw = Math.max(54, cv.textWidth(label, 15) + 22);
+        const label = String(b.text), bw = Math.max(58, cv.textWidth(label, 15) + 26);
         bx -= bw;
-        cv.quad([[bx + 4, 9], [bx + bw - 4, 9], [bx + bw, 13], [bx + bw, 32],
-            [bx + bw - 4, 36], [bx + 4, 36], [bx, 32], [bx, 13]], withAlpha(t.warn, 0.12));
-        cv.text(label, bx + bw / 2, 26, 15, t.warn, { align: 'center', font: 'bold' });
+        const c = b.color ? (t[b.color] || b.color) : t.warn;
+        cv.roundRect(bx, 9, bw, 28, 14, withAlpha(c, 0.16));
+        cv.text(label, bx + bw / 2, 28, 15, c, { align: 'center', font: 'bold' });
         bx -= 8;
     });
 }
 
 function pill(cv, t, x, y, w, h, label, options) {
-    const o = options || {}, c = o.color ? (t[o.color] || o.color) : t.accent;
-    const cut = Math.min(5, Math.floor(h / 4));
-    cv.quad([[x + cut, y], [x + w - cut, y], [x + w, y + cut],
-        [x + w, y + h - cut], [x + w - cut, y + h], [x + cut, y + h],
-        [x, y + h - cut], [x, y + cut]], withAlpha(c, 0.34));
-    cv.quad([[x + cut + 1, y + 1], [x + w - cut - 1, y + 1], [x + w - 1, y + cut + 1],
-        [x + w - 1, y + h - cut - 1], [x + w - cut - 1, y + h - 1], [x + cut + 1, y + h - 1],
-        [x + 1, y + h - cut - 1], [x + 1, y + cut + 1]], withAlpha(c, o.filled == null ? 0.13 : o.filled));
+    const o = options || {};
+    const c = o.color ? (t[o.color] || o.color) : (t.primary || t.accent);
+    const r = h / 2;
+    cv.roundRect(x, y, w, h, r, withAlpha(c, o.filled == null ? 0.16 : o.filled));
+    if (o.outline !== false) cv.strokeRoundRect(x, y, w, h, r, 1, withAlpha(c, 0.38));
     cv.text(G.nameCase(label), x + w / 2, y + h / 2 + (o.size || 16) * 0.35,
         o.size || 16, o.textColor ? (t[o.textColor] || o.textColor) : c,
-        { align: 'center', font: 'bold', spacing: 0.25 });
+        { align: 'center', font: 'bold', spacing: 0.15 });
     return w;
 }
 
 function button(cv, t, x, y, w, h, label, run, opts) {
-    // Retain the established input targets, confirmation timer, disabled state,
-    // busy handling and callbacks from the shared app kit.
-    return G.button(cv, t, x, y, w, h, label, run, opts);
+    // M3 Expressive action shape, while the shared kit retains all interaction
+    // semantics (focus, busy, confirmation, pressed feedback and touch target).
+    const o = Object.assign({}, opts || {}, { round: true });
+    if (o.key === 'scan' && o.primary === undefined) o.primary = true;
+    return G.button(cv, t, x, y, w, h, label, run, o);
 }
 
 module.exports = { theme, panel, frame, pill, button };
