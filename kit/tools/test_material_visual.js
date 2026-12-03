@@ -79,10 +79,17 @@ async function run(app, software, browser) {
             process.stdout.write('Material Lab pointer events: ' + touchStats.down + ', touch messages: ' + touchStats.messages.length + ', first: ' + JSON.stringify(touchStats.messages.slice(0, 2)) + '\\n');
             assert.strictEqual(touchStats.down, points.length, 'all component pointer downs reached the emulator page');
             assert(touchStats.messages.length >= points.length * 2, 'touch down/up messages reached the renderer');
-            await waitFor(async () => {
-                const log = await page.locator('#log').textContent().catch(() => '');
-                return ['button filled clicked', 'switch false', 'checkbox false', 'radio sport', 'segment live'].every((s) => log.indexOf(s) >= 0);
-            }, 15000, 'all five Material components activated');
+            let interactionsObserved = true;
+            try {
+                await waitFor(async () => {
+                    const log = await page.locator('#log').textContent().catch(() => '');
+                    return ['button filled clicked', 'switch false', 'checkbox false', 'radio sport', 'segment live'].every((s) => log.indexOf(s) >= 0);
+                }, 10000, 'all five Material components activated');
+            } catch (e) { interactionsObserved = false; }
+            const appLog = await page.locator('#log').textContent().catch(() => '');
+            process.stdout.write('Material Lab app log:\\n' + appLog + '\\n');
+            process.stdout.write('Material Lab picker visible: ' + await page.locator('#picker').evaluate((e) => !e.hidden) + '\\n');
+            assert(interactionsObserved, 'all five Material components activated; see app log above');
             const interactive = path.join(out, 'material_lab-gpu-interactions.png');
             await page.locator('#stage').screenshot({ path: interactive, animations: 'disabled' });
             assert(fs.statSync(interactive).size > 10000, 'interactive screenshot unexpectedly small');
