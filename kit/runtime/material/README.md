@@ -58,5 +58,6 @@ changes. Call `material.destroy()` when the screen is disposed.
 
 The UI controller does not create a timer. Call `beginFrame` from the app's existing frame
 callback while a press or ripple is animating; the next recorded frame updates the state layer,
-spring press response and ripple. In a static/software-only screen, feedback remains a brief
+spring press response and ripple. Switch thumb travel, checkbox mark, radio dot and segmented
+selection also use frame-stepped springs when their controlled values change. In a static/software-only screen, feedback remains a brief
 state change on the next normal redraw.
