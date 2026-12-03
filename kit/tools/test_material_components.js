@@ -100,4 +100,17 @@ assert.strictEqual(cancelUi.pointerEvent(1, 20, 30), true);
 assert.strictEqual(cancelUi.pointerEvent(3, 400, 400), true);
 assert.strictEqual(cancelledClicks, 0);
 
-process.stdout.write('material components and feedback: OK\\n');
+// Async action failures are routed to the app logger rather than becoming unhandled rejections.
+const errors = [];
+const asyncUi = new MaterialUI({ onError: (error) => errors.push(error.message) });
+const asyncCv = recorder();
+asyncUi.beginFrame(4000);
+asyncUi.drawButton(asyncCv, theme, rect, {
+    key: 'async', label: 'Async', onClick: () => Promise.reject(new Error('expected async failure')),
+});
+asyncUi.pointerEvent(1, 20, 30);
+asyncUi.pointerEvent(3, 20, 30);
+setTimeout(() => {
+    assert.deepStrictEqual(errors, ['expected async failure']);
+    process.stdout.write('material components and feedback: OK\\n');
+}, 0);
