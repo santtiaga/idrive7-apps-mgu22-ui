@@ -58,9 +58,9 @@ function surface(cv, t, rect, options) {
     const fill = t[o.role || 'surfaceContainer'] || t.surfaceContainer || '#1e2631';
     const edge = o.outline === false ? null : (t[o.outlineRole || 'outlineVariant'] || t.outlineVariant || '#35404d');
 
-    if (elevation > 0) {
-        cv.roundRect(x + 1, y + elevation, w - 2, h, r, withAlpha('#000000', 0.12 + elevation * 0.035));
-    }
+    // Do not paint an offset rounded shadow beneath the surface. Its antialiased
+    // edge bleeds through the top perimeter and creates a reversed inset contour
+    // directly above panel titles on the MGU canvas.
     // Paint the surface once, then draw a true outline. Building the border
     // from two filled rounded rectangles leaves a second antialiased contour
     // where their edge coverages overlap (most visible on large summary cards).
