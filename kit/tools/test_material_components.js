@@ -33,9 +33,14 @@ assert.strictEqual(ui.getState('b').pressed, true);
 ui.beginFrame(1016);
 assert(ui.pressProgress('b') > 0);
 ui.pointerEvent(3, 40, 40);
-cv.targets[0][4]();
 assert.strictEqual(clicks, 1);
 assert(ui.getRipple('b'));
+ui.setFocused('b');
+ui.drawButton(cv, theme, rect, { key: 'b', label: 'Continue', onClick: () => clicks++ });
+assert(cv.calls.some((c) => c[0] === 'clip'));
+assert(cv.calls.some((c) => c[0] === 'strokeRoundRect'));
+cv.targets[0][4]();
+assert.strictEqual(clicks, 2);
 ui.beginFrame(1500);
 assert.strictEqual(ui.getRipple('b'), null);
 
@@ -61,9 +66,7 @@ components.button(cv3, theme, rect, { key: 'disabled', label: 'Unavailable', dis
 assert.strictEqual(cv3.targets.length, 0);
 
 // Focus state is available to the renderer and all components can draw through the Recorder API.
-ui.setFocused('b');
 assert.strictEqual(ui.getState('b').focused, true);
-assert(cv.calls.some((c) => c[0] === 'clip'));
 assert(cv.calls.some((c) => c[0] === 'circle'));
 
 process.stdout.write('material components and feedback: OK\\n');
