@@ -1,0 +1,59 @@
+# DTC Scanner — browser test
+
+The DTC Scanner can be run in the repository's live MGU emulator. This is the preferred
+interface-debugging path: it runs the **actual built app and actual kit runtime**, then draws
+its frames with the same MGU GPU renderer compiled to WebAssembly. No MGU installation,
+head unit, VM or Docker is required.
+
+## Start
+
+Requirements: Node.js and Python 3, matching the repository build requirements.
+
+From the repository root:
+
+```sh
+npm run test:web:dtc
+```
+
+Open [http://localhost:8077](http://localhost:8077). The emulator builds `dtc_scanner`,
+starts it against the stub head unit and opens the browser tester. The first run uses the
+app's demo mode automatically when no diagnostic transport is available.
+
+Equivalent direct command:
+
+```sh
+node kit/tools/emu.js dtc_scanner
+```
+
+## What can be tested
+
+- The real 1920 × 720 app surface, MGU22 visual treatment, page composition and text sizing.
+- Mouse/touch hit targets, scrolling, page navigation, controller focus and keyboard input.
+- App settings, theme changes, full/standard layout and the demo-data switch.
+- Fault list, Check Control, ECU list, bus/timing page, Plausibility pages and detail/report
+  screens that the emulator's stub runtime supports.
+- Live reload: save a file under `apps/dtc_scanner/` or `kit/runtime/`; the emulator rebuilds
+  and restarts the app while keeping the browser page open.
+- Screenshots: use the emulator panel's **Screenshot** control to save the complete 1920 × 720
+  display.
+
+Use the emulator panel's **Settings** section to switch the DTC Scanner's `demo` setting to
+`on` for a deterministic demo dataset, or `off` to inspect the no-diagnostic-data path.
+Changing the setting applies immediately.
+
+## What this does not emulate
+
+The head unit is stubbed. The browser tester does not connect to a vehicle and cannot validate
+real TASU/UDS replies, clearing fault memory on an ECU, live Check Control broadcasts, or actual
+vehicle signals. Demo data is explicitly synthetic and must not be interpreted as a vehicle scan.
+Final verification of diagnostic transport and real signal behaviour still requires the car.
+
+## Renderer and debugging
+
+The page exposes renderer FPS/draw time, app logs, build errors, screen stack and HMI controls.
+The app itself runs under `kit/tools/hu-stub.js` with the repository's real runtime; the page
+uses `kit/emu/web/gfx/mgu-gfx.js` and the committed WebAssembly renderer. This is not a separate
+HTML mockup of the DTC screens.
+
+See [the full emulator guide](../../docs/emulator.md) for controls, settings, live reload and
+renderer details.
