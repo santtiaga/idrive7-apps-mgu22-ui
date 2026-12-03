@@ -72,4 +72,32 @@ assert.strictEqual(cv3.targets.length, 0);
 assert.strictEqual(ui.getState('b').focused, true);
 assert(cv.calls.some((c) => c[0] === 'circle'));
 
+// Native touch routing captures only a gesture that starts on a registered component.
+const touchUi = new MaterialUI();
+const cv4 = recorder();
+let touchClicks = 0;
+touchUi.beginFrame(2000);
+touchUi.drawButton(cv4, theme, rect, { key: 'touch', label: 'Touch', onClick: () => { touchClicks++; } });
+assert.strictEqual(touchUi.pointerEvent(1, 20, 30), true);
+assert.strictEqual(touchUi.getState('touch').pressed, true);
+touchUi.beginFrame(2016);
+assert(touchUi.pressProgress('touch') > 0);
+assert.strictEqual(touchUi.pointerEvent(2, 30, 30), true);
+assert.strictEqual(touchUi.pointerEvent(3, 30, 30), true);
+assert.strictEqual(touchClicks, 1);
+assert(touchUi.getRipple('touch'));
+assert.strictEqual(touchUi.hasActiveEffects(), true);
+for (let i = 0; i < 50; i++) touchUi.beginFrame(2032 + i * 16);
+assert.strictEqual(touchUi.hasActiveEffects(), false);
+
+// Releasing outside the original target cancels activation.
+const cancelUi = new MaterialUI();
+const cv5 = recorder();
+let cancelledClicks = 0;
+cancelUi.beginFrame(3000);
+cancelUi.drawButton(cv5, theme, rect, { key: 'cancel', label: 'Cancel', onClick: () => { cancelledClicks++; } });
+assert.strictEqual(cancelUi.pointerEvent(1, 20, 30), true);
+assert.strictEqual(cancelUi.pointerEvent(3, 400, 400), true);
+assert.strictEqual(cancelledClicks, 0);
+
 process.stdout.write('material components and feedback: OK\\n');
