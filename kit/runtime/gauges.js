@@ -793,6 +793,63 @@ function header(cv, t, x, y, w, h, title, tabs, sel, badges, flat, compact) {
     });
 }
 
+/**
+ * Material 3 Expressive header for apps that explicitly opt in via screen.materialExpressive.
+ * Kept separate from the legacy header so every other MGU app retains its existing chrome.
+ */
+function headerExpressive(cv, t, x, y, w, h, title, tabs, sel, badges) {
+    const S = t.sel || t.accent, names = (tabs || []).map((n) => labelText(n));
+    const opt = { align: 'center', font: 'bold', spacing: 0.15 };
+    const badgeH = 28, badgeSize = 17;
+    const badgeWidths = (badges || []).map((b) => Math.max(88, cv.textWidth(b.text, badgeSize, opt) + 30));
+    const badgeW = badgeWidths.reduce((a, b) => a + b + 8, 0);
+    const right = x + w - badgeW - 20;
+    cv.fillRect(x, y, w, h, t.bg);
+    // Material surfaces, not the old underline/segment treatment.
+    cv.fillRect(x, y + h - 1, w, 1, withAlpha('#ffffff', 0.12));
+    let tx = x + 24;
+    const titleSize = 30, titleW = title ? cv.textWidth(title, titleSize, { font: 'bold' }) : 0;
+    const gapAfterTitle = title ? 28 : 0;
+    const available = Math.max(0, right - tx - (title ? titleW + gapAfterTitle : 0));
+    const natural = names.map((n) => Math.max(88, Math.ceil(cv.textWidth(n, 21, opt) + 36)));
+    const naturalW = natural.reduce((a, b) => a + b, 0) + Math.max(0, names.length - 1) * 8;
+    const scale = naturalW > available && naturalW > 0 ? Math.max(0.78, available / naturalW) : 1;
+    const fontSize = 21 * scale;
+    const widths = names.map((n, i) => Math.max(72, Math.min(210, Math.ceil(cv.textWidth(n, fontSize, opt) + 34 * scale))));
+    if (title && tx + titleW + gapAfterTitle + widths.reduce((a,b)=>a+b,0) + Math.max(0,names.length-1)*8 <= right) {
+        cv.text(title, tx, y + h / 2 + titleSize * 0.35, titleSize, t.text, { font: 'bold' });
+        tx += titleW + gapAfterTitle;
+    } else if (title) {
+        // Keep the title visible without squeezing navigation into unreadable labels.
+        cv.text(title, tx, y + h / 2 + 11, 24, t.text, { font: 'bold' });
+        tx += titleW + 20;
+    }
+    cv.tabRects = [];
+    names.forEach((name, i) => {
+        const bw = widths[i], bh = 56, by = y + (h - bh) / 2, on = i === sel;
+        if (tx + bw > right) return;
+        cv.tabRects.push({ i, x: tx, y: by, w: bw, h: bh });
+        if (on) {
+            // Tonal container + soft outline gives the selected tab a clear Material state.
+            cv.roundRect(tx, by, bw, bh, 28, withAlpha(S, 0.23));
+            cv.strokeRoundRect(tx, by, bw, bh, 28, 1, withAlpha(S, 0.32));
+        } else {
+            cv.roundRect(tx, by, bw, bh, 28, withAlpha('#ffffff', 0.035));
+        }
+        cv.text(fit(cv, name, fontSize, bw - 22, opt), tx + bw / 2, by + bh / 2 + fontSize * 0.35,
+            fontSize, on ? t.text : withAlpha(t.text, 0.72), opt);
+        tx += bw + 8;
+    });
+    let bx = right + 8;
+    (badges || []).forEach((b, i) => {
+        const bw = badgeWidths[i];
+        cv.roundRect(bx, y + (h - badgeH) / 2, bw, badgeH, badgeH / 2, withAlpha(S, 0.14));
+        cv.text(b.text, bx + bw / 2, y + h / 2 + badgeSize * 0.34, badgeSize, t.text, opt);
+        bx += bw + 8;
+    });
+    return Math.min(w, Math.max(tx, bx));
+}
+
 function headerCompact(cv, t, x, y, w, h, title, tabs, sel, badges) {
     const S = t.sel || t.accent, opt = Object.assign({ align: 'center' }, LABEL);
     const bopt = opt;
@@ -1014,7 +1071,7 @@ function stripes(cv, t, x, y, w) {
 }
 
 module.exports = {
-    BAR_H, TOP, BOTTOM, pageBottom, MARGIN, toMargin, frame, header, layer, onLayerDrop, panel, segBar, radial, needle, ring, bar, stat, readout,
+    BAR_H, TOP, BOTTOM, pageBottom, MARGIN, toMargin, frame, header, headerExpressive, layer, onLayerDrop, panel, segBar, radial, needle, ring, bar, stat, readout,
     shiftLights, gear, chart, table, pill, tyres, gmeter, menuBar, stripes, button, segment, chip, nameCase, picked, halo, glyph, onColour, onConfirm, smooth, hold, niceStep,
     fmt, isNum, clamp, mix, zoneColor, withAlpha, ramp,
 };
