@@ -47,7 +47,7 @@ mgu.run({
             // Four button variants share the same state, hit-testing and feedback engine.
             material.drawButton(cv, t, { x: 42, y: 112, w: 190, h: 58 }, {
                 key: 'filled', label: 'Filled', variant: 'filled', radius: 'full',
-                onClick: () => { clicks++; redraw(); },
+                onClick: () => { clicks++; log.info('button filled clicked'); redraw(); },
             });
             material.drawButton(cv, t, { x: 250, y: 112, w: 190, h: 58 }, {
                 key: 'tonal', label: 'Tonal', variant: 'tonal', radius: 'full',
@@ -67,18 +67,18 @@ mgu.run({
 
             cv.text('Switch', 70, 226, 19, t.onSurface, { font: 'bold' });
             material.drawSwitch(cv, t, { x: 42, y: 240, w: 190, h: 70 }, {
-                key: 'switch', checked: switchOn, onChange: (v) => { switchOn = v; redraw(); },
+                key: 'switch', checked: switchOn, onChange: (v) => { switchOn = v; log.info('switch ' + v); redraw(); },
             });
 
             cv.text('Checkbox', 278, 226, 19, t.onSurface, { font: 'bold' });
             material.drawCheckbox(cv, t, { x: 250, y: 240, w: 190, h: 70 }, {
-                key: 'checkbox', checked: checkOn, onChange: (v) => { checkOn = v; redraw(); },
+                key: 'checkbox', checked: checkOn, onChange: (v) => { checkOn = v; log.info('checkbox ' + v); redraw(); },
             });
 
             cv.text('Radio group', 486, 226, 19, t.onSurface, { font: 'bold' });
             material.drawRadio(cv, t, { x: 458, y: 240, w: 82, h: 70 }, {
                 key: 'radio-comfort', value: 'comfort', checked: radioValue === 'comfort',
-                onChange: (v) => { radioValue = v; redraw(); },
+                onChange: (v) => { radioValue = v; log.info('radio ' + v); redraw(); },
             });
             cv.text('Comfort', 540, 280, 17, t.onSurfaceVariant);
             material.drawRadio(cv, t, { x: 630, y: 240, w: 82, h: 70 }, {
@@ -95,7 +95,7 @@ mgu.run({
                     { label: 'Live data', value: 'live' },
                     { label: 'History', value: 'history' },
                 ],
-                onChange: (v) => { segmentValue = v; redraw(); },
+                onChange: (v) => { segmentValue = v; log.info('segment ' + v); redraw(); },
             });
 
             // State readout makes controlled-value changes observable without touching app logic.
