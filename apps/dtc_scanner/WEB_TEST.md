@@ -25,6 +25,24 @@ Equivalent direct command:
 node kit/tools/emu.js dtc_scanner
 ```
 
+## Material 3 Expressive visual QA
+
+The visual layer in `mgu22_visual.js` applies Material 3 Expressive principles to the
+fixed MGU canvas; it is a native canvas implementation, not Android Compose running on the
+head unit. Verify the following at 1920 × 720:
+
+- Tonal dark surfaces, rounded containers and consistent 20 px card geometry.
+- Pill-shaped status chips and rounded action buttons.
+- Selected navigation tab remains legible and visually distinct from inactive tabs.
+- Primary Scan action, warning Clear action, busy and disabled states remain distinguishable.
+- Text, diagnostic codes, status colours and chart contrast remain readable.
+- No clipping or overlap in Faults, Check Control, Control units, Bus, Plausibility,
+  Fault details, QR reports and Settings.
+- Touch/controller targets still activate the same actions; confirmation timing is unchanged.
+
+The visual module owns presentation only. Diagnostic transport, scan/clear handlers,
+data models, persistence and page navigation must remain unchanged.
+
 ## What can be tested
 
 - The real 1920 × 720 app surface, MGU22 visual treatment, page composition and text sizing.
