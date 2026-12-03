@@ -75,7 +75,10 @@ class MaterialUI {
             if (key) { this.states.set(key, { pressed: false }); this._pressSpring(key).setTarget(0); }
             this.pressedKey = null;
             this.pointer.down = false;
-            if (activate && item.activate) item.activate();
+            if (activate && item.activate) {
+                this.activationPoint = { x, y };
+                try { item.activate(); } finally { this.activationPoint = null; }
+            }
             return !!key;
         }
         return phase === 1 ? !!hit : !!this.pressedKey;
@@ -83,8 +86,8 @@ class MaterialUI {
     activate(key, rect, callback) {
         const id = String(key);
         if (!this.states.canActivate(id)) return;
-        this.ripples.set(id, { x: this.pointer.x || rect.x + rect.w / 2,
-            y: this.pointer.y || rect.y + rect.h / 2, startedAt: this.now, duration: this.rippleDuration });
+        const point = this.activationPoint || { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
+        this.ripples.set(id, { x: point.x, y: point.y, startedAt: this.now, duration: this.rippleDuration });
         callback();
     }
     getRipple(key) {
