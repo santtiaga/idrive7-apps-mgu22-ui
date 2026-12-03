@@ -113,6 +113,7 @@ mgu.run({
 
         ctx.onTouch((phase, x, y) => {
             const handled = material.pointerEvent(phase, x, y);
+            if (phase === 1 || phase === 3) log.info('touch ' + phase + ' ' + x.toFixed(1) + ',' + y.toFixed(1) + ' handled=' + handled);
             if (handled) redraw();
             return handled;
         });
