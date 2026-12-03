@@ -116,10 +116,25 @@ function frame(cv, t, tabs, selected, badges) {
     });
 }
 
+function pill(cv, t, x, y, w, h, label, options) {
+    const o = options || {}, c = o.color ? (t[o.color] || o.color) : t.accent;
+    const cut = Math.min(5, Math.floor(h / 4));
+    cv.quad([[x + cut, y], [x + w - cut, y], [x + w, y + cut],
+        [x + w, y + h - cut], [x + w - cut, y + h], [x + cut, y + h],
+        [x, y + h - cut], [x, y + cut]], withAlpha(c, o.filled == null ? 0.13 : o.filled));
+    cv.quad([[x + cut, y], [x + w - cut, y], [x + w, y + cut],
+        [x + w, y + h - cut], [x + w - cut, y + h], [x + cut, y + h],
+        [x, y + h - cut], [x, y + cut]], withAlpha(c, 0.34));
+    cv.text(G.nameCase(label), x + w / 2, y + h / 2 + (o.size || 16) * 0.35,
+        o.size || 16, o.textColor ? (t[o.textColor] || o.textColor) : c,
+        { align: 'center', font: 'bold', spacing: 0.25 });
+    return w;
+}
+
 function button(cv, t, x, y, w, h, label, run, opts) {
     // Retain the established input targets, confirmation timer, disabled state,
     // busy handling and callbacks from the shared app kit.
     return G.button(cv, t, x, y, w, h, label, run, opts);
 }
 
-module.exports = { theme, panel, frame, button };
+module.exports = { theme, panel, frame, pill, button };
