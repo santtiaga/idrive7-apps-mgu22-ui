@@ -28,7 +28,8 @@ function register(cv, ui, key, rect, props, activate) {
 function overlay(cv, rect, state, ui, key, theme, now) {
     const accent = colour(theme, 'accent', '#8ab4f8');
     const on = colour(theme, 'onSurface', '#edf1f7');
-    if (state.pressed) feedback.drawStateLayer(cv, rect, 'pressed', on, ui ? 0.04 + 0.12 * ui.pressProgress(key) : 0.16);
+    const press = ui ? ui.pressProgress(key) : (state.pressed ? 1 : 0);
+    if (press > 0.01) feedback.drawStateLayer(cv, rect, 'pressed', on, 0.16 * press);
     else if (state.hovered) feedback.drawStateLayer(cv, rect, 'hovered', on);
     if (state.focused) feedback.drawFocusRing(cv, rect, accent, 2);
     if (ui) {
@@ -47,7 +48,11 @@ function button(cv, theme, rect, props, ui) {
         variant === 'outlined' ? 'transparent' : 'transparent';
     const ink = disabled ? '#8b929c' : variant === 'filled' ? onAccent : variant === 'tonal' ? fg : variant === 'outlined' ? fg : accent;
     const edge = variant === 'outlined' ? colour(theme, 'outline', '#727d8b') : null;
-    frame(cv, rect, disabled ? surface(theme, 'surfaceContainerLow') : fill, edge, r, 1);
+    const press = ui ? ui.pressProgress(key) : (s.pressed ? 1 : 0);
+    const scale = feedback.pressScale(press);
+    const visual = { x: rect.x + (rect.w * (1 - scale)) / 2, y: rect.y + (rect.h * (1 - scale)) / 2,
+        w: rect.w * scale, h: rect.h * scale };
+    frame(cv, visual, disabled ? surface(theme, 'surfaceContainerLow') : fill, edge, r * scale, 1);
     overlay(cv, Object.assign({}, rect, { r }), s, ui, key, theme, ui && ui.now);
     text(cv, p.label || '', rect.x + rect.w / 2, rect.y, rect.h, disabled ? muted : ink, p);
     if (p.onClick) register(cv, ui, key, Object.assign({}, rect, { r }), p, () => {
