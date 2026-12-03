@@ -16,21 +16,25 @@ vehicle data.
 
 - Draw with the existing Recorder/Canvas API and register hit regions with `cv.target`.
 - Advance motion from the existing frame loop; do not introduce timers or another render loop.
-- Preserve the existing `G.button`, `G.segment`, Display controller routing and touch coordinate model
-  until component parity is proven.
+- DTC Scanner routes ordinary action buttons through MaterialUI; confirmation, glyph and custom-colour
+  actions retain the established `G.button` path.
+- Keep Display controller routing and touch coordinates unchanged. Native touch gestures are captured
+  only when they begin inside a registered MaterialUI component.
 - Respect the software renderer as well as the GPU renderer. Keep static geometry cacheable.
 - Components receive values and callbacks; they do not own diagnostic or vehicle state.
 - Hover is an optional input state; the in-car touch/controller interaction remains primary.
 
-## Initial modules
+## Modules and validation
 
-`shape.js`, `state.js` and `motion.js` are framework-free foundations. The next layer will add
-component drawing and feedback against the exact Recorder API, followed by isolated tests.
+`shape.js`, `state.js`, `motion.js`, `feedback.js`, `components.js` and `ui.js` implement the full layer.
+The isolated `apps/material_lab` app renders all five controls on the real MGU canvas and exposes their
+controlled state changes. The two synthetic test files cover primitives, component drawing, activation,
+disabled targets, touch routing, ripple lifetime and spring progression.
 
 ## Component API
 
 ```js
-const { MaterialUI } = require('../../kit/runtime/material');
+const { MaterialUI } = require('./kit/material');
 const material = new MaterialUI();
 
 // At the beginning of each draw frame:
@@ -57,7 +61,7 @@ activation and non-native input. Call `material.setFocused(key)` when the contro
 changes. Call `material.destroy()` when the screen is disposed.
 
 The UI controller does not create a timer. Call `beginFrame` from the app's existing frame
-callback while a press or ripple is animating; the next recorded frame updates the state layer,
+callback. `hasActiveEffects()` tells a change-driven renderer when it must keep recording frames while a spring or ripple is active; the next recorded frame updates the state layer,
 spring press response and ripple. Switch thumb travel, checkbox mark, radio dot and segmented
 selection also use frame-stepped springs when their controlled values change. In a static/software-only screen, feedback remains a brief
 state change on the next normal redraw.
