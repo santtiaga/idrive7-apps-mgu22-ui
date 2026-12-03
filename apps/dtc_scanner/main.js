@@ -685,11 +685,16 @@ mgu.run({
                 const y = 239 + i * 46 - sy;    // (room under the title's buttons: 10 px, as over them)
                 if (y + 41 < from || y > to) return;
                 const s = statusInfo(d.status), col = t[s.sev] || t.dim;
-                if (isNew(d)) cv.roundRect(36, y, 6, 34, 3, t.warn);            // new since the scan before
+                UI.surface(cv, t, { x: 36, y: y - 3, w: 1516, h: 42 }, {
+                    role: 'surfaceContainerLow', radius: 9, elevation: 0,
+                    outlineRole: 'outlineVariant', highlight: false,
+                    accent: col, accentWidth: 3,
+                });
+                if (isNew(d)) cv.circle(54, y + 17, 3, t.warn);            // new since the scan before
                 // tapped: what the unit kept about this fault (its details page)
                 const ty = Math.max(y - 4, from || y - 4), th = Math.min(y + 40, to || y + 40) - ty;
                 if (cv.own && th >= 20) cv.target(36, ty, 1528, th, () => openDetail(d), 'fault' + d.addr + d.code + d.mem, 6);
-                cv.roundRect(48, y, 170, 34, 6, withAlpha(col, 0.22));
+                cv.roundRect(64, y, 154, 34, 7, withAlpha(col, 0.18));
                 cv.text(s.label, 133, y + 25, 20, col, { align: 'center', font: 'bold', spacing: 0.3 });
                 cv.text(d.code, 246, y + 28, 32, t.text, { font: 'bold', spacing: 0.3 });
                 cv.text(fit(cv, ecuName(d.addr), 26, 680 - 420 - 16), 420, y + 27, 26, t.text);
@@ -701,7 +706,7 @@ mgu.run({
                 // Resolve diagnosis before layout; never reapply UI word substitution.
                 const diagnosticOptions = { literal: true };
                 if (txt) cv.text(fit(cv, txt, 22, 1552 - 680, diagnosticOptions), 680, y + 27, 22, t.dim, diagnosticOptions);
-                if (i < rows.length - 1) UI.divider(cv, t, 48, y + 40, 1552, { alpha: 0.58 });
+                // The tonal row surface provides separation; no hard rule through the card.
             }));
         }
 
@@ -714,10 +719,16 @@ mgu.run({
             scrolled(cv, t, p, scroll.cc, 'cc', 229, 231, rows.length * 47 - 7, (sy, from, to) => rows.forEach((m, i) => {
                 const y = 231 + i * 47 - sy;
                 if (y + 41 < from || y > to) return;
-                cv.circle(66, y + 18, 9, COL[m.color] || t.dim);
-                cv.text(m.name ? diagnosticText(m.name) : translateUI('Message ') + m.id, 92, y + 27, 28, t.text, { font: 'bold', literal: true });
-                if (m.ecu !== undefined) cv.text(fit(cv, ecuName(m.ecu), 22, 420), 1552, y + 27, 22, t.dim, { align: 'right' });
-                if (i < rows.length - 1) cv.fillRect(48, y + 40, 1504, 1, withAlpha(t.tick, 0.25));
+                const col = COL[m.color] || t.dim;
+                UI.surface(cv, t, { x: 48, y: y - 3, w: 1504, h: 43 }, {
+                    role: 'surfaceContainerLow', radius: 9, elevation: 0,
+                    outlineRole: 'outlineVariant', highlight: false,
+                    accent: col, accentWidth: 3,
+                });
+                cv.circle(76, y + 18, 7, col);
+                cv.text(m.name ? diagnosticText(m.name) : translateUI('Message ') + m.id, 98, y + 27, 28, t.text, { font: 'bold', literal: true });
+                if (m.ecu !== undefined) cv.text(fit(cv, ecuName(m.ecu), 22, 420), 1528, y + 27, 22, t.dim, { align: 'right' });
+                // Card edges replace the old full-width divider.
             }));
             if (l.length > rows.length) cv.text('+ ' + (l.length - rows.length) + ' more', 1552, 506 + dy, 22, t.dim, { align: 'right' });
         }
@@ -901,6 +912,10 @@ mgu.run({
             const left = 58, right = 1542, rowH = 82, top = 118;
             const settingRow = (i, title, description, key) => {
                 const y = top + i * rowH;
+                UI.surface(cv, t, { x: 48, y: y + 2, w: 1504, h: 68 }, {
+                    role: 'surfaceContainerLow', radius: 12, elevation: 0,
+                    outlineRole: 'outlineVariant', highlight: false,
+                });
                 cv.text(title, left, y + 29, 25, t.text, { font: 'bold' });
                 cv.text(description, left, y + 56, 17, t.dim);
                 if (i < 3) UI.divider(cv, t, left, y + 70, right, { alpha: 0.62 });
