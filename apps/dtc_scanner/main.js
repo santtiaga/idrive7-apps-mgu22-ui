@@ -589,8 +589,16 @@ mgu.run({
         function header(cv, t) {
             const fp = pageCount() - TAIL, sel = page < fp ? 0 : page <= fp + 2 ? page - fp + 1 : 4, pl = page - fp - 3;
             const demoBadge = pl >= 0 ? plDemo() : (scan && scan.demo || (!scan && useDemo()));
+            const settingsBadge = cv.own && !settingsOpen;
             UI.frame(cv, t, ['Faults' + (fp > 1 ? '  ' + (Math.min(page, fp - 1) + 1) + '/' + fp : ''), 'Check Control', 'Control units', 'Bus',
-                'Plausibility' + (pl >= 0 ? '  ' + (pl + 1) + '/3' : '')], sel, [demoBadge && { text: 'DEMO' }]);
+                'Plausibility' + (pl >= 0 ? '  ' + (pl + 1) + '/3' : '')], sel,
+                [demoBadge && { text: 'DEMO' }, settingsBadge && { text: 'SETTINGS' }]);
+            // The generic MGU runtime owns BTN_SETTINGS and opens its standard sheet.
+            // This canvas action deliberately has its own hit target and leaves the shared runtime untouched.
+            if (settingsBadge) material.drawButton(cv, t, { x: 1480, y: 4, w: 104, h: 40 }, {
+                key: 'open-settings', label: 'Settings', variant: 'tonal', radius: 'full',
+                onClick: () => { settingsOpen = true; changed(); },
+            });
         }
 
         function tiles(cv, t) {
@@ -962,7 +970,7 @@ mgu.run({
             await ui.image('MAIN_GFX', cv);
         }
 
-        ui.onClick('BTN_SETTINGS', () => { settingsOpen = true; changed(); });
+        ctx.hideButton('BTN_SETTINGS');
         ui.onClick('BTN_SCAN', () => { doScan(); });
         ui.onClick('BTN_CLEAR', () => { doClear(); });
         // on the Faults page where the kit runs the screen (a fault tapped opens its details)
