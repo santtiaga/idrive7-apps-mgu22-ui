@@ -25,8 +25,8 @@ DIGITS = '0123456789.,:-+%°/ ' + 'kmhKMHrpmbarpsiVNCFgsxµRPDSWLOT'
 GEAR = '0123456789NRPDSM-'
 # Roboto Flex includes Latin Extended and Cyrillic in each atlas, preventing the
 # runtime's legacy Cyrillic fallback from silently switching the typeface to Ubuntu.
-LATIN_EXT = ''.join(chr(c) for c in range(0x00A0, 0x0250))
-CYRILLIC = ''.join(chr(c) for c in range(0x0400, 0x0530))
+LATIN_EXT = ''.join(chr(c) for c in range(0x00A0, 0x0100))
+CYRILLIC = ''.join(chr(c) for c in range(0x0400, 0x0500))
 M3_TEXT = TEXT + LATIN_EXT + CYRILLIC
 M3_DIGITS = DIGITS + ''.join(chr(c) for c in list(range(65, 91)) + list(range(97, 123))) + LATIN_EXT + CYRILLIC
 

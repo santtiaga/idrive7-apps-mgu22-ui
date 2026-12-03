@@ -41,7 +41,7 @@ jobs:
                       assert str(cp) in glyphs, (family, size['size'], cp)
                   total_pixels += size['atlasW'] * size['atlasH']
           print('Roboto Flex atlas coverage: OK; total alpha atlas pixels:', total_pixels)
-          assert total_pixels <= 6200000, 'Roboto Flex atlases exceed the shared renderer texture budget'
+          assert total_pixels <= 4500000, 'Roboto Flex atlases exceed the shared renderer texture budget'
           PY
       - name: Commit generated atlases
         run: |
