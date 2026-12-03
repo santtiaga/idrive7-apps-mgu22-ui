@@ -59,6 +59,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const PORT = Number(opt('--port', 8077));
 const BG = (() => { const b = opt('--bg', null); return b ? path.resolve(b) : null; })();
+const PreviewOnly = (() => { const i = args.indexOf('--preview-only'); if (i < 0) return false; args.splice(i, 1); return true; })();
 // touch routing offered by the renderer (the Store's mgu-render: on; --no-touch or the page's switch: a renderer without
 // it, where the kit draws the slim bar over the HMI's own buttons and every tap is the HMI's)
 const Touch = { on: (() => { const i = args.indexOf('--no-touch'); if (i < 0) return true; args.splice(i, 1); return false; })() };
@@ -67,7 +68,7 @@ const listApps = () => fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => fs.
 /** { id: title } from each app's app.json (the HMI's tile labels) */
 const appTitles = () => listApps().reduce((o, id) => { try { o[id] = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', id, 'app.json'), 'utf8')).title || id; } catch (e) { o[id] = id; } return o; }, {});
 let appId = args[0];
-if (!appId || listApps().indexOf(appId) < 0) { console.error('usage: node kit/tools/emu.js <app> [--port 8077] [--bg file.png] [--no-touch]\napps: ' + listApps().join(' ')); process.exit(2); }
+if (!appId || listApps().indexOf(appId) < 0) { console.error('usage: node kit/tools/emu.js <app> [--port 8077] [--bg file.png] [--no-touch] [--preview-only]\napps: ' + listApps().join(' ')); process.exit(2); }
 // The Python on Windows is `python` (python.org) or the `py` launcher; `python3` is often only the Store stub.
 const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 // (a short path: Unix socket paths are limited to ~104 bytes). On Windows, Node's net server cannot
@@ -622,7 +623,10 @@ function build() {
     App.waiting = null;
     setStatus('building');
     let outText = '';
-    const p = App.building = spawn(PYTHON, [path.join(ROOT, 'kit', 'tools', 'build.py'), id], { cwd: ROOT });
+    const buildArgs = [path.join(ROOT, 'kit', 'tools', 'build.py')];
+    if (PreviewOnly) buildArgs.push('--preview-only');
+    buildArgs.push(id);
+    const p = App.building = spawn(PYTHON, buildArgs, { cwd: ROOT });
     p.stdout.on('data', (d) => { outText += d; });
     p.stderr.on('data', (d) => { outText += d; });
     p.on('error', (e) => { outText += String(e); });
