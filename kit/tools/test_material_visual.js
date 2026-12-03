@@ -56,7 +56,7 @@ async function run(app, software, browser) {
             await page.locator('#stage').screenshot({ path: interactive, animations: 'disabled' });
             assert(fs.statSync(interactive).size > 10000, 'interactive screenshot unexpectedly small');
         }
-        process.stdout.write('visual smoke OK: ' + app + (software ? ' / software surface' : ' / GPU renderer') + '\\n');
+        process.stdout.write('visual smoke OK: ' + app + (software ? ' / software surface' : ' / GPU renderer') + '\n');
     } finally {
         await page.close().catch(() => {});
         child.kill('SIGTERM');
@@ -74,4 +74,4 @@ async function run(app, software, browser) {
     } finally {
         await browser.close();
     }
-})().catch((e) => { process.stderr.write((e.stack || e) + '\\n'); process.exit(1); });
+})().catch((e) => { process.stderr.write((e.stack || e) + '\n'); process.exit(1); });
