@@ -20,7 +20,7 @@ class MaterialUI {
         this.pressSprings = new Map();
         this.pressedKey = null;
         this.pointer = { x: 0, y: 0, down: false };
-        this.rippleDuration = o.rippleDuration || 420;
+        this.rippleDuration = o.rippleDuration || 420;\n        this.onError = typeof o.onError === 'function' ? o.onError : null;
     }
     beginFrame(now) {
         this.now = typeof now === 'number' ? now : Date.now();
@@ -87,7 +87,7 @@ class MaterialUI {
             this.pointer.down = false;
             if (activate && item.activate) {
                 this.activationPoint = { x, y };
-                try { item.activate(); } finally { this.activationPoint = null; }
+                try {\n                    const result = item.activate();\n                    if (result && typeof result.then === 'function') result.catch((error) => {\n                        if (this.onError) this.onError(error);\n                        else if (typeof console !== 'undefined' && console.error) console.error('Material UI action', error);\n                    });\n                } finally { this.activationPoint = null; }
             }
             return !!key;
         }
