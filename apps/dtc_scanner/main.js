@@ -701,7 +701,7 @@ mgu.run({
                 // Resolve diagnosis before layout; never reapply UI word substitution.
                 const diagnosticOptions = { literal: true };
                 if (txt) cv.text(fit(cv, txt, 22, 1552 - 680, diagnosticOptions), 680, y + 27, 22, t.dim, diagnosticOptions);
-                if (i < rows.length - 1) cv.fillRect(48, y + 40, 1504, 1, withAlpha(t.tick, 0.25));
+                if (i < rows.length - 1) UI.divider(cv, t, 48, y + 40, 1552, { alpha: 0.58 });
             }));
         }
 
@@ -734,8 +734,11 @@ mgu.run({
                 if (y + ch < from || y > to) return;
                 const act = e.dtcs.some((d) => d.status & 1), n = e.dtcs.length;
                 const col = act ? t.crit : n ? t.warn : GO;
-                cv.roundRect(x, y, cw, ch - 6, 6, withAlpha(col, 0.12));
-                cv.fillRect(x, y, 5, ch - 6, col);
+                UI.surface(cv, t, { x, y, w: cw, h: ch - 6 }, {
+                    role: 'surfaceContainerLow', radius: 8, elevation: 0,
+                    outlineRole: 'outlineVariant', highlight: false,
+                    accent: col, accentWidth: 4,
+                });
                 cv.text(fit(cv, ecuName(e.addr), 22, cw - 120, { font: 'bold' }), x + 18, y + (e.nrc ? 23 : 32), 22, t.text, { font: 'bold' });
                 if (e.nrc) cv.text(NRC[e.nrc] || 'NRC ' + hex(e.nrc), x + 18, y + 44, 20, t.dim);
                 cv.text(n ? n + ' ' + plural(n, 'fault', 'faults') : 'OK', x + cw - 12, y + 32, 22, col, { align: 'right', font: 'bold' });
@@ -900,7 +903,7 @@ mgu.run({
                 const y = top + i * rowH;
                 cv.text(title, left, y + 29, 25, t.text, { font: 'bold' });
                 cv.text(description, left, y + 56, 17, t.dim);
-                if (i < 3) cv.fillRect(left, y + 70, right - left, 1, withAlpha(t.tick, 0.28));
+                if (i < 3) UI.divider(cv, t, left, y + 70, right, { alpha: 0.62 });
                 return y;
             };
             const save = (key, value) => {
