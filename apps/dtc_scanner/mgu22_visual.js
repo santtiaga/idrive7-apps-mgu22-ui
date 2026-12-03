@@ -127,11 +127,25 @@ function pill(cv, t, x, y, w, h, label, options) {
     return w;
 }
 
-function button(cv, t, x, y, w, h, label, run, opts) {
-    // M3 Expressive action shape, while the shared kit retains all interaction
-    // semantics (focus, busy, confirmation, pressed feedback and touch target).
+function button(cv, t, x, y, w, h, label, run, opts, material, invalidate) {
+    // Confirmation, glyph and custom semantic-colour actions keep the mature
+    // kit button path. Ordinary actions use the shared Material component.
     const o = Object.assign({}, opts || {}, { round: true });
     if (o.key === 'scan' && o.primary === undefined) o.primary = true;
+    if (material && cv.own && !o.confirm && !o.glyph && !o.color) {
+        const size = h * 0.42;
+        if (!w) w = Math.max(h * 2.4, cv.textWidth(String(label), size, { align: 'center', font: 'label', spacing: 0.3 }) + h * 0.9);
+        material.drawButton(cv, t, { x, y, w, h }, {
+            key: o.key || label,
+            label,
+            variant: o.primary ? 'filled' : 'tonal',
+            radius: 'full',
+            disabled: !!o.busy,
+            onClick: run ? () => { run(); if (invalidate) invalidate(); } : undefined,
+            textSize: size,
+        });
+        return w;
+    }
     return G.button(cv, t, x, y, w, h, label, run, o);
 }
 
