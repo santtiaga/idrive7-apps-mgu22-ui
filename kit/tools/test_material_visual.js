@@ -76,7 +76,7 @@ async function run(app, software, browser) {
                 await sleep(300);
             }
             const touchStats = await page.evaluate(() => ({ down: window.__stagePointerDown, messages: window.__touchMessages }));
-            process.stdout.write('Material Lab pointer events: ' + touchStats.down + ', touch messages: ' + touchStats.messages.length + '\\n');
+            process.stdout.write('Material Lab pointer events: ' + touchStats.down + ', touch messages: ' + touchStats.messages.length + ', first: ' + JSON.stringify(touchStats.messages.slice(0, 2)) + '\\n');
             assert.strictEqual(touchStats.down, points.length, 'all component pointer downs reached the emulator page');
             assert(touchStats.messages.length >= points.length * 2, 'touch down/up messages reached the renderer');
             await waitFor(async () => {
