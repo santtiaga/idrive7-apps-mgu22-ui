@@ -46,7 +46,7 @@ async function run(app, software, browser) {
             const screen = await page.locator('#screen').boundingBox();
             assert(screen, 'GPU screen bounds');
             const placeText = await page.locator('#rconn').textContent();
-            const place = /place\\s+(-?\\d+),(-?\\d+)\\s+(\\d+)x(\\d+)/.exec(placeText || '');
+            const place = /place\s+(-?\d+),(-?\d+)\s+(\d+)x(\d+)/.exec(placeText || '');
             assert(place, 'renderer placement is available: ' + placeText);
             const ox = Number(place[1]), oy = Number(place[2]);
             const points = [
