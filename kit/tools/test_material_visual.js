@@ -28,9 +28,15 @@ async function run(app, software, browser) {
     let emulatorOutput = '';\n    const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });\n    child.stdout.on('data', (d) => { emulatorOutput += d.toString(); });\n    child.stderr.on('data', (d) => { emulatorOutput += d.toString(); });
     const page = await browser.newPage({ viewport: { width: 2560, height: 1080 }, deviceScaleFactor: 1 });
     try {
-        await page.goto('http://127.0.0.1:' + port, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
         try {
-            await waitFor(async () => page.locator('#status').evaluate((e) => e.classList.contains('running')).catch(() => false), 180000, app + ' app running');
+            await waitFor(async () => {
+                try {
+                    if (!(await page.locator('#status').count())) {
+                        await page.goto('http://127.0.0.1:' + port, { waitUntil: 'domcontentloaded', timeout: 5000 });
+                    }
+                    return await page.locator('#status').evaluate((e) => e.classList.contains('running'));
+                } catch (e) { return false; }
+            }, 180000, app + ' app running');
         } catch (error) {
             const status = await page.locator('#status').textContent().catch(() => 'status unavailable');
             process.stderr.write('Emulator status: ' + status + '\\n' + emulatorOutput + '\\n');
