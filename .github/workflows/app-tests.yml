@@ -55,6 +55,7 @@ jobs:
       - run: node kit/tools/test_runtime.js
       - run: node kit/tools/test_material_primitives.js
       - run: node kit/tools/test_material_components.js
+      - run: node kit/tools/test_dtc_material_settings.js
       - run: python3 kit/tools/build.py --preview-only material_lab
       - run: node kit/tools/test_carclock.js
       - run: node kit/tools/test_dids.js
