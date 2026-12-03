@@ -55,6 +55,7 @@ jobs:
       - run: node kit/tools/test_runtime.js
       - run: node kit/tools/test_material_primitives.js
       - run: node kit/tools/test_material_components.js
+      - run: python3 kit/tools/build.py --preview-only material_lab
       - run: node kit/tools/test_carclock.js
       - run: node kit/tools/test_dids.js
       - run: node kit/tools/test_engine.js
@@ -124,7 +125,6 @@ jobs:
       # that (--preview-only needs no SDK). dtc_scanner has its own run because it ships diagnostic-zh-CN.json as its atlas.
       - run: python3 kit/tools/build.py --language zh-CN --preview-only service
       - run: python3 kit/tools/build.py --language zh-CN --preview-only dtc_scanner
-      - run: python3 kit/tools/build.py --preview-only material_lab
       - run: node kit/tools/test_zh.js dist/service/source/javascript/kit
       - run: node kit/tools/test_zh.js dist/dtc_scanner/source/javascript/kit
       # test_zh.js only covers the UI catalog: the fault texts in diagnostic_i18n.pack are checked here.
