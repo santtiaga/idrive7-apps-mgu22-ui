@@ -28,8 +28,10 @@ vehicle data.
 
 `shape.js`, `state.js`, `motion.js`, `feedback.js`, `components.js` and `ui.js` implement the full layer.
 The isolated `apps/material_lab` app renders all five controls on the real MGU canvas and exposes their
-controlled state changes. The two synthetic test files cover primitives, component drawing, activation,
-disabled targets, touch routing, ripple lifetime and spring progression.
+controlled state changes. The synthetic tests cover primitives, component drawing, activation, disabled
+targets, async action failures, touch routing, ripple lifetime and spring progression. The
+`material-visual.yml` workflow starts the actual emulator in GPU and HMI-owned software-surface modes,
+captures screenshots, and taps Button, Switch, Checkbox, Radio and Segmented Control to verify state changes.
 
 ## Component API
 
