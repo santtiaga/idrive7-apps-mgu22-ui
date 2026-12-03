@@ -39,6 +39,7 @@ const mgu = require('./kit/mgu');
 const { withAlpha } = require('./kit/canvas');
 const G = require('./kit/gauges');
 const UI = require('./mgu22_visual');
+const { MaterialUI } = require('./kit/material');
 const { fitText } = require('./kit/text-layout');
 const { diagnosticText } = require('./diagnostic-text');
 const { t: translateUI, plural } = require('./kit/i18n');
@@ -138,6 +139,8 @@ module.exports = { describe, ecuName, setIds: (o) => { ids = o; } };
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
+        // Presentation-only interaction layer; diagnostic state and transport stay independent.
+        const material = new MaterialUI();
         // nothing on the car's buses while nobody is on the page: the diagnostic link is opened when the page is first
         // shown, the Check Control watches run only while it shows (watching the cluster's interface disturbed
         // another app), and a scan left half way stops after the request under way
@@ -604,7 +607,7 @@ mgu.run({
             const p = UI.panel(cv, t, 24, 176, 1552, 336, title);
             // the page's buttons right after its title, centred on it (where the kit runs the screen; else the bar's)
             let bx = 42 + cv.textWidth(String(title), 26, { font: 'bold' }) + 28;
-            (buttons || []).forEach((b) => { bx += UI.button(cv, t, bx, 189, 0, 40, b.label, b.run, b) + 12; });
+            (buttons || []).forEach((b) => { bx += UI.button(cv, t, bx, 189, 0, 40, b.label, b.run, b, material, changed) + 12; });
             let right = msg;
             if (!right && scan) {
                 const c = diff();
@@ -785,7 +788,7 @@ mgu.run({
             let bx = 1552;
             [{ label: 'Back', run: () => { detail = null; changed(); }, key: 'dback' },
                 { label: d.reading ? 'Reading...' : 'Read again', run: () => readDetail(d, true), key: 'dagain', busy: d.reading || (scan && scan.demo) }]
-                .forEach((b) => { const w = cv.own ? Math.max(40 * 2.4, cv.textWidth(b.label, 40 * 0.36, { font: 'bold', spacing: 0.3 }) + 40 * 0.9) : 0; bx -= w; UI.button(cv, t, bx, 60, w, 40, b.label, b.run, b); bx -= 12; });
+                .forEach((b) => { const w = cv.own ? Math.max(40 * 2.4, cv.textWidth(b.label, 40 * 0.36, { font: 'bold', spacing: 0.3 }) + 40 * 0.9) : 0; bx -= w; UI.button(cv, t, bx, 60, w, 40, b.label, b.run, b, material, changed); bx -= 12; });
             if (!cv.own) cv.text('Fault details: the next fault.  Next page: back', 1552, 92, 18, t.dim, { align: 'right' });
 
             // the status byte, bit by bit (standard, so it can be said in words)
@@ -878,8 +881,10 @@ mgu.run({
 
         let drawn = -1;
         async function render(force) {
+            material.beginFrame(Date.now());
             const onPl = page >= pageCount() - TAIL + 3;          // (the Plausibility pages move with the car: drawn every loop)
-            if (!force && !onPl && drawn === version && !gliding && phase !== 'scanning' && phase !== 'clearing') return;
+            if (!force && !onPl && drawn === version && !gliding && phase !== 'scanning' && phase !== 'clearing' && !material.hasActiveEffects()) return;
+            material.resetFrame();
             drawn = version;
             gliding = false;
             const t = UI.theme(ctx.theme());
@@ -911,6 +916,13 @@ mgu.run({
         ctx.hideButton('BTN_CLEAR');
         ctx.hideButton('BTN_DETAIL');
         ctx.onLayout(changed);           // (it draws only on changes: a new layout is one)
+        // MaterialUI owns only gestures that begin on one of its registered controls.
+        // All other taps, scrolling and native controller targets stay with MGU.
+        ctx.onTouch((phase, x, y) => {
+            const handled = material.pointerEvent(phase, x, y);
+            if (handled) changed();
+            return handled;
+        });
         ui.onClick('BTN_PAGE', () => { detail = null; page = (page + 1) % pageCount(); changed(); });
         // tabs: Faults (opened again: its next page of faults), Check Control, Control units, Bus, Plausibility
         // (opened again: its next page)
