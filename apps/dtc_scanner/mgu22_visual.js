@@ -141,7 +141,7 @@ function button(cv, t, x, y, w, h, label, run, opts, material, invalidate) {
             variant: o.primary ? 'filled' : 'tonal',
             radius: 'full',
             disabled: !!o.busy,
-            onClick: run ? () => { run(); if (invalidate) invalidate(); } : undefined,
+            onClick: run ? () => { const result = run(); if (invalidate) invalidate(); return result; } : undefined,
             textSize: size,
         });
         return w;
