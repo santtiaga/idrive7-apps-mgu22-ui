@@ -10,6 +10,7 @@
  *   draw(cv, t, page, s, o)    s = the Sanity, o = { now, demo }
  */
 const G = require('./kit/gauges');
+const UI = require('./mgu22_visual');
 const { withAlpha } = require('./kit/canvas');
 const { IDS, NAMES } = require('./plausibility');
 
@@ -40,7 +41,7 @@ function wrap(cv, s, size, w, n) {
 
 /* A check's card: title, state pill, why, and its chart in the room below. */
 function card(cv, t, x, y, w, h, id, c, chart) {
-    G.panel(cv, t, x, y, w, h, NAMES[id]);
+    UI.panel(cv, t, x, y, w, h, NAMES[id]);
     const col = stateColor(t, c.state);
     G.pill(cv, t, x + w - 132, y + 14, 112, 28, c.state, { color: col, size: 15 });
     wrap(cv, c.reason, 16, w - 40, 2).forEach((l, i) => cv.text(l, x + 20, y + 64 + i * 19, 16, i === 0 && c.state !== 'OK' ? col : t.dim));
@@ -62,7 +63,7 @@ function checksPage(cv, t, s, o) {
     const now = o.now, n = { ODD: 0, LATE: 0, 'NO DATA': 0 };
     IDS.forEach((id) => { const st = s.checks[id].state; if (n[st] !== undefined) n[st]++; });
     const bad = n.ODD + n.LATE;
-    G.panel(cv, t, 24, 44, 1552, 56, null);
+    UI.panel(cv, t, 24, 44, 1552, 56, null);
     cv.text(bad ? (n.ODD ? n.ODD + ' odd' : '') + (n.ODD && n.LATE ? ', ' : '') + (n.LATE ? n.LATE + ' late' : '') : n['NO DATA'] === IDS.length ? 'Waiting' : 'All in agreement',
         48, 82, 26, bad ? (n.LATE ? t.crit : t.warn) : n['NO DATA'] === IDS.length ? t.dim : GO, { font: 'bold', spacing: 0.3 });
     cv.text(bad ? 'Two values disagree or one went quiet: look at the card for what and why.'
@@ -117,7 +118,7 @@ function checksPage(cv, t, s, o) {
 
 function historyPage(cv, t, s, o) {
     const now = o.now, ev = s.events, span = 30 * 60000, x0 = 230, x1 = 1540;
-    G.panel(cv, t, 24, 44, 1552, 228, 'When a check disagreed: the last 30 minutes');
+    UI.panel(cv, t, 24, 44, 1552, 228, 'When a check disagreed: the last 30 minutes');
     const X = (ms) => x0 + (1 - (now - ms) / span) * (x1 - x0);
     IDS.forEach((id, i) => {
         const y = 118 + i * 27;
@@ -126,7 +127,7 @@ function historyPage(cv, t, s, o) {
         ev.filter((e) => e.id === id && now - e.t <= span).forEach((e) => cv.roundRect(X(e.t) - 4, y - 9, 8, 20, 3, stateColor(t, e.state)));
     });
     [30, 20, 10, 0].forEach((m) => cv.text(m ? m + ' min ago' : 'now', X(now - m * 60000), 262, 14, t.dim, { align: m ? 'center' : 'right' }));
-    G.panel(cv, t, 24, 280, 1552, 232, 'Found (' + ev.length + ', newest first)');
+    UI.panel(cv, t, 24, 280, 1552, 232, 'Found (' + ev.length + ', newest first)');
     const rows = ev.slice().reverse().slice(0, 4);
     if (!rows.length) cv.text('Nothing found yet: every pair has agreed so far.', 48, 372, 20, t.dim);
     rows.forEach((e, i) => {
@@ -140,7 +141,7 @@ function historyPage(cv, t, s, o) {
 }
 
 function helpPage(cv, t, s) {
-    G.panel(cv, t, 24, 44, 1552, 468, 'How the Plausibility tab works');
+    UI.panel(cv, t, 24, 44, 1552, 468, 'How the Plausibility tab works');
     [
         ['It compares values that have to agree.', 'Speed and rpm must sit on one of your gears; oil and coolant must stay close once warm; the forward g the car sends must match how fast the speed changes; the outside temperature cannot jump.'],
         ['It watches each signal\'s rhythm.', 'rpm, speed and g arrive many times a second while driving. One that goes quiet for five times its usual gap is LATE.'],
