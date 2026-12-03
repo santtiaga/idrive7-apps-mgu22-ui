@@ -690,11 +690,11 @@ mgu.run({
                     outlineRole: 'outlineVariant', highlight: false,
                     accent: col, accentWidth: 3,
                 });
-                if (isNew(d)) cv.circle(54, y + 17, 3, t.warn);            // new since the scan before
+                if (isNew(d)) cv.circle(1538, y + 17, 3, t.warn);            // new since the scan before
                 // tapped: what the unit kept about this fault (its details page)
                 const ty = Math.max(y - 4, from || y - 4), th = Math.min(y + 40, to || y + 40) - ty;
                 if (cv.own && th >= 20) cv.target(36, ty, 1528, th, () => openDetail(d), 'fault' + d.addr + d.code + d.mem, 6);
-                cv.roundRect(64, y, 154, 34, 7, withAlpha(col, 0.18));
+                cv.roundRect(48, y, 170, 34, 6, withAlpha(col, 0.22));
                 cv.text(s.label, 133, y + 25, 20, col, { align: 'center', font: 'bold', spacing: 0.3 });
                 cv.text(d.code, 246, y + 28, 32, t.text, { font: 'bold', spacing: 0.3 });
                 cv.text(fit(cv, ecuName(d.addr), 26, 680 - 420 - 16), 420, y + 27, 26, t.text);
@@ -705,7 +705,7 @@ mgu.run({
                     + diagnosticText(other ? desc.slice(OTHER.length) : desc) : d.mem === 'info' ? translateUI('Info memory') : '';
                 // Resolve diagnosis before layout; never reapply UI word substitution.
                 const diagnosticOptions = { literal: true };
-                if (txt) cv.text(fit(cv, txt, 22, 1552 - 680, diagnosticOptions), 680, y + 27, 22, t.dim, diagnosticOptions);
+                if (txt) cv.text(fit(cv, txt, 22, 1552 - 680 - (isNew(d) ? 18 : 0), diagnosticOptions), 680, y + 27, 22, t.dim, diagnosticOptions);
                 // The tonal row surface provides separation; no hard rule through the card.
             }));
         }
@@ -918,7 +918,7 @@ mgu.run({
                 });
                 cv.text(title, left, y + 29, 25, t.text, { font: 'bold' });
                 cv.text(description, left, y + 56, 17, t.dim);
-                if (i < 3) UI.divider(cv, t, left, y + 70, right, { alpha: 0.62 });
+                // The row surface edge supplies separation without a divider crossing it.
                 return y;
             };
             const save = (key, value) => {
