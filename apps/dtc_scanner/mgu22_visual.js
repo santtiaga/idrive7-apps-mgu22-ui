@@ -121,10 +121,10 @@ function pill(cv, t, x, y, w, h, label, options) {
     const cut = Math.min(5, Math.floor(h / 4));
     cv.quad([[x + cut, y], [x + w - cut, y], [x + w, y + cut],
         [x + w, y + h - cut], [x + w - cut, y + h], [x + cut, y + h],
-        [x, y + h - cut], [x, y + cut]], withAlpha(c, o.filled == null ? 0.13 : o.filled));
-    cv.quad([[x + cut, y], [x + w - cut, y], [x + w, y + cut],
-        [x + w, y + h - cut], [x + w - cut, y + h], [x + cut, y + h],
         [x, y + h - cut], [x, y + cut]], withAlpha(c, 0.34));
+    cv.quad([[x + cut + 1, y + 1], [x + w - cut - 1, y + 1], [x + w - 1, y + cut + 1],
+        [x + w - 1, y + h - cut - 1], [x + w - cut - 1, y + h - 1], [x + cut + 1, y + h - 1],
+        [x + 1, y + h - cut - 1], [x + 1, y + cut + 1]], withAlpha(c, o.filled == null ? 0.13 : o.filled));
     cv.text(G.nameCase(label), x + w / 2, y + h / 2 + (o.size || 16) * 0.35,
         o.size || 16, o.textColor ? (t[o.textColor] || o.textColor) : c,
         { align: 'center', font: 'bold', spacing: 0.25 });
