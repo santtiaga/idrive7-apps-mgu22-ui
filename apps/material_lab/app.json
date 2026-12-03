@@ -4,8 +4,8 @@
   "description": "Development preview of native MGU22 Material components and touch feedback; no vehicle signals or diagnostic actions",
   "version": "0.1.0",
   "vendor": "custom",
-  "loggingId": "OA96",
-  "iconGlyph": "settings",
+  "loggingId": "OAA3",
+  "iconGlyph": "engine",
   "mguHmi": ["ID7", "ID8"],
   "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
   "screens": [
