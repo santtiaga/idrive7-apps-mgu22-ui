@@ -25,7 +25,10 @@ async function run(app, software, browser) {
     const port = software ? 8079 : 8078;
     const args = [path.join(root, 'kit/tools/emu.js'), app, '--preview-only', '--port', String(port)];
     if (software) args.push('--no-touch');
-    let emulatorOutput = '';\n    const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });\n    child.stdout.on('data', (d) => { emulatorOutput += d.toString(); });\n    child.stderr.on('data', (d) => { emulatorOutput += d.toString(); });
+    let emulatorOutput = '';
+    const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+    child.stdout.on('data', (d) => { emulatorOutput += d.toString(); });
+    child.stderr.on('data', (d) => { emulatorOutput += d.toString(); });
     const page = await browser.newPage({ viewport: { width: 2560, height: 1080 }, deviceScaleFactor: 1 });
     try {
         try {
