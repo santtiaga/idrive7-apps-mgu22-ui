@@ -1,0 +1,77 @@
+'use strict';
+
+// Visual smoke test of the actual MGU22 emulator renderer, not a mock Recorder.
+// Runs each app with native touch routing and with the HMI-owned software surface.
+const assert = require('assert');
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..', '..');
+const out = path.join(root, 'artifacts', 'material-visual');
+fs.mkdirSync(out, { recursive: true });
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function waitFor(fn, timeout, message) {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+        if (await fn()) return;
+        await sleep(100);
+    }
+    throw new Error('Timed out: ' + message);
+}
+async function run(app, software, browser) {
+    const port = software ? 8079 : 8078;
+    const args = [path.join(root, 'kit/tools/emu.js'), app, '--preview-only', '--port', String(port)];
+    if (software) args.push('--no-touch');
+    const child = spawn(process.execPath, args, { cwd: root, stdio: 'ignore' });
+    const page = await browser.newPage({ viewport: { width: 2560, height: 1080 }, deviceScaleFactor: 1 });
+    try {
+        await page.goto('http://127.0.0.1:' + port, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+        await waitFor(async () => page.locator('#status').evaluate((e) => e.classList.contains('running')).catch(() => false), 180000, app + ' app running');
+        if (software) {
+            await waitFor(async () => page.locator('#soft').evaluate((e) => !e.hidden && e.complete && e.naturalWidth > 0).catch(() => false), 30000, app + ' software frame');
+        } else {
+            await waitFor(async () => page.locator('#screen').evaluate((e) => {
+                const gl = e.getContext('webgl2') || e.getContext('webgl');
+                return !!gl && e.width === 1920 && e.height === 720;
+            }).catch(() => false), 30000, app + ' GPU canvas');
+        }
+        await sleep(1200);
+        const file = path.join(out, app + (software ? '-software.png' : '-gpu.png'));
+        await page.locator('#stage').screenshot({ path: file, animations: 'disabled', timeout: 30000 });
+        assert(fs.statSync(file).size > 10000, app + ' screenshot unexpectedly small');
+        if (app === 'material_lab' && !software) {
+            const screen = await page.locator('#screen').boundingBox();
+            assert(screen, 'GPU screen bounds');
+            const points = [
+                [137, 141], [137, 275], [345, 275], [671, 275], [1081, 275],
+            ];
+            for (const p of points) {
+                await page.mouse.click(screen.x + p[0] * screen.width / 1920, screen.y + p[1] * screen.height / 720);
+                await sleep(220);
+            }
+            const interactive = path.join(out, 'material_lab-gpu-interactions.png');
+            await page.locator('#stage').screenshot({ path: interactive, animations: 'disabled' });
+            assert(fs.statSync(interactive).size > 10000, 'interactive screenshot unexpectedly small');
+        }
+        process.stdout.write('visual smoke OK: ' + app + (software ? ' / software surface' : ' / GPU renderer') + '\\n');
+    } finally {
+        await page.close().catch(() => {});
+        child.kill('SIGTERM');
+        await sleep(300);
+    }
+}
+
+(async () => {
+    const browser = await chromium.launch({ headless: true, args: ['--enable-webgl', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+    try {
+        await run('material_lab', false, browser);
+        await run('material_lab', true, browser);
+        await run('dtc_scanner', false, browser);
+        await run('dtc_scanner', true, browser);
+    } finally {
+        await browser.close();
+    }
+})().catch((e) => { process.stderr.write((e.stack || e) + '\\n'); process.exit(1); });
