@@ -54,4 +54,5 @@ jobs:
             exit 0
           fi
           git commit -m "Bake Roboto Flex atlases for DTC Scanner"
+          git pull --rebase origin feature/dtc-scanner-mgu22-visual
           git push
