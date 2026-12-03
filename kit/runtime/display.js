@@ -121,6 +121,9 @@ class Display {
         G.onConfirm(() => { this.lastWords = null; this.tickHandlers.forEach((fn) => fn()); });   // a reset asks / runs out
         const canvasScreens = (spec.screens || []).filter((s) => s.kind === 'canvas');
         this.screen = canvasScreens[0] || null;
+        this.fontMap = this.screen && this.screen.materialExpressive ? {
+            label: 'm3_label', bold: 'm3_bold', light: 'm3_light', num: 'm3_num',
+        } : null;
         if (!this.screen) return;
         this.ui.onVisible((name, v) => {
             if (name === 'SETTINGS') { this._syncVisible(); if (!v) this._lost(); return; }
@@ -351,6 +354,7 @@ class Display {
         const L = this.last, sc = this.place.scale;
         if (!L) return;
         const r = this.sheetRec && this.sheetRec.textScale === sc ? this.sheetRec : (this.sheetRec = new Recorder(PAGE.w, PAGE.h, { textScale: sc }));
+        r.fontMap = this.fontMap;
         r.reset();
         r.extra = this.place.extra || 0;
         let targets = [];
@@ -717,6 +721,7 @@ class Display {
         const key = w + 'x' + h + '@' + scale;
         let r = this.recorders.get(key);
         if (!r) { r = new Recorder(w, h, { textScale: scale }); this.recorders.set(key, r); }
+        r.fontMap = this.fontMap;
         r.reset();
         r.tabRects = null;
         // full-screen layout: G.frame hands its tabs to the header instead of drawing them
@@ -891,6 +896,7 @@ class Display {
     _drawChrome(r) {
         const pl = this.place, t = this.theme(), W = pl.w, H = pl.h;
         const c = this.chromeRec || (this.chromeRec = new Recorder(W, H));
+        c.fontMap = this.fontMap;
         c.reset();
         const tb = this.own() ? this._tabList() : r.chrome.tabs || { tabs: [], sel: -1, badges: [] };
         // compact header in the HMI strip's own black, only as wide as its name, tabs and badges:
