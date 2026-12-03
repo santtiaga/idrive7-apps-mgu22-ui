@@ -112,5 +112,5 @@ asyncUi.pointerEvent(1, 20, 30);
 asyncUi.pointerEvent(3, 20, 30);
 setTimeout(() => {
     assert.deepStrictEqual(errors, ['expected async failure']);
-    process.stdout.write('material components and feedback: OK\\n');
+    process.stdout.write('material components and feedback: OK\n');
 }, 0);
