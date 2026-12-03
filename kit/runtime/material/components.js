@@ -65,7 +65,8 @@ function switchControl(cv, theme, rect, props, ui) {
     cv.roundRect(x, y, trackW, trackH, r, track);
     cv.strokeRoundRect(x, y, trackW, trackH, r, 1, checked ? track : outline);
     const d = Math.min(rect.h * 0.72, trackH + 10), travel = trackW - d;
-    const cx = x + d / 2 + (checked ? travel : 0), cy = rect.y + rect.h / 2;
+    const position = ui ? ui.animate(key + ':thumb', checked ? 1 : 0, checked ? 1 : 0) : (checked ? 1 : 0);
+    const cx = x + d / 2 + travel * position, cy = rect.y + rect.h / 2;
     cv.circle(cx, cy, d / 2, s.disabled ? '#a0a7b0' : checked ? colour(theme, 'onAccent', '#10243b') : mutedColour(theme));
     if (!checked && !s.disabled) cv.circle(cx, cy, Math.max(2, d * 0.12), outline);
     overlay(cv, rect, s, ui, key, theme, ui && ui.now);
@@ -83,10 +84,11 @@ function checkbox(cv, theme, rect, props, ui) {
     const r = Math.min(5, size * 0.2), accent = colour(theme, 'accent', '#8ab4f8');
     frame(cv, { x, y, w: size, h: size }, checked ? accent : 'transparent',
         s.disabled ? '#737b86' : checked ? accent : colour(theme, 'outline', '#8793a2'), r, 2);
-    if (checked) {
+    const mark = ui ? ui.animate(key + ':check', checked ? 1 : 0, checked ? 1 : 0) : (checked ? 1 : 0);
+    if (mark > 0.02) {
         const c = colour(theme, 'onAccent', '#10243b'), lw = Math.max(2, size * 0.1);
-        cv.line(x + size * 0.22, y + size * 0.52, x + size * 0.43, y + size * 0.72, lw, c);
-        cv.line(x + size * 0.43, y + size * 0.72, x + size * 0.8, y + size * 0.3, lw, c);
+        cv.line(x + size * 0.22, y + size * 0.52, x + size * (0.22 + 0.21 * mark), y + size * (0.52 + 0.20 * mark), lw * mark, c);
+        cv.line(x + size * (0.43), y + size * (0.72), x + size * (0.43 + 0.37 * mark), y + size * (0.72 - 0.42 * mark), lw * mark, c);
     }
     overlay(cv, rect, s, ui, key, theme, ui && ui.now);
     if (p.onChange) register(cv, ui, key, rect, p, () => {
@@ -101,7 +103,8 @@ function radio(cv, theme, rect, props, ui) {
     const accent = colour(theme, 'accent', '#8ab4f8');
     cv.circle(cx, cy, d / 2, checked ? accent : 'transparent');
     cv.arc(cx, cy, d / 2 - 1, d / 2 + 1, 0, 360, s.disabled ? '#737b86' : checked ? accent : colour(theme, 'outline', '#8793a2'));
-    if (checked) cv.circle(cx, cy, d * 0.18, colour(theme, 'onAccent', '#10243b'));
+    const dot = ui ? ui.animate(key + ':dot', checked ? 1 : 0, checked ? 1 : 0) : (checked ? 1 : 0);
+    if (dot > 0.02) cv.circle(cx, cy, d * 0.18 * dot, colour(theme, 'onAccent', '#10243b'));
     overlay(cv, rect, s, ui, key, theme, ui && ui.now);
     if (p.onChange) register(cv, ui, key, rect, p, () => {
         if (ui) ui.activate(key, rect, () => p.onChange(p.value));
@@ -119,7 +122,11 @@ function segmentedControl(cv, theme, rect, props, ui) {
         const cell = { x: rect.x + inset + i * (cellW + gap), y: rect.y + inset, w: cellW, h: rect.h - inset * 2 };
         const s = stateOf(ui, itemKey, { disabled: item.disabled, selected });
         const cr = radius('medium', cell);
-        if (selected) frame(cv, cell, surface(theme, 'surfaceContainerHighest'), null, cr);
+        const selection = ui ? ui.animate(key + ':selection:' + i, selected ? 1 : 0, selected ? 1 : 0) : (selected ? 1 : 0);
+        if (selection > 0.02) {
+            const c = surface(theme, 'surfaceContainerHighest');
+            cv.roundRect(cell.x, cell.y, cell.w, cell.h, cr, c + Math.round(selection * 255).toString(16).padStart(2, '0'));
+        }
         overlay(cv, Object.assign({}, cell, { r: cr }), s, ui, itemKey, theme, ui && ui.now);
         text(cv, item.label, cell.x + cell.w / 2, cell.y, cell.h,
             item.disabled ? '#858d98' : selected ? colour(theme, 'onSurface', '#edf1f7') : mutedColour(theme), p);
