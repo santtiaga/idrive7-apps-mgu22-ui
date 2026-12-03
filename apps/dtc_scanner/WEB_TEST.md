@@ -75,3 +75,12 @@ HTML mockup of the DTC screens.
 
 See [the full emulator guide](../../docs/emulator.md) for controls, settings, live reload and
 renderer details.
+
+
+## Material 3 Expressive navigation and typography
+
+- The DTC Scanner screen opts into the renderer's dedicated `headerExpressive` path through `screens[0].materialExpressive`; the legacy header remains the default for every other app.
+- On both full-screen HMI chrome and the software preview, confirm that tabs use independent rounded tonal containers, a clearly selected state, consistent 8 px spacing, and readable labels at both 1600×520 and 2880×764.
+- Confirm that `tabRects` still tracks the visible tab bounds and that touch and iDrive controller focus/selection still route to the same page indices.
+- Confirm badges remain visible without covering the final tab, and that title/tab layout does not clip on the 1600 px HMI7 width.
+- Typography currently uses the renderer's existing pre-baked Ubuntu `bold`/ `label` atlases. It has a clearer Material-like weight/spacing hierarchy, but it is **not yet Roboto Flex**. A Roboto Flex atlas must be generated and included before claiming the Material You typeface is in use.
