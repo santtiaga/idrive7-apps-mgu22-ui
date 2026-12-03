@@ -63,8 +63,7 @@ function button(cv, theme, rect, props, ui) {
     overlay(cv, Object.assign({}, rect, { r }), s, ui, key, theme, ui && ui.now);
     text(cv, p.label || '', rect.x + rect.w / 2, rect.y, rect.h, disabled ? muted : ink, p);
     if (p.onClick) register(cv, ui, key, Object.assign({}, rect, { r }), p, () => {
-        if (ui) ui.activate(key, rect, p.onClick);
-        else p.onClick();
+        return ui ? ui.activate(key, rect, p.onClick) : p.onClick();
     });
 }
 
@@ -83,8 +82,7 @@ function switchControl(cv, theme, rect, props, ui) {
     if (!checked && !s.disabled) cv.circle(cx, cy, Math.max(2, d * 0.12), outline);
     overlay(cv, rect, s, ui, key, theme, ui && ui.now);
     if (p.onChange) register(cv, ui, key, rect, p, () => {
-        if (ui) ui.activate(key, rect, () => p.onChange(!checked));
-        else p.onChange(!checked);
+        return ui ? ui.activate(key, rect, () => p.onChange(!checked)) : p.onChange(!checked);
     });
 }
 
@@ -104,8 +102,7 @@ function checkbox(cv, theme, rect, props, ui) {
     }
     overlay(cv, rect, s, ui, key, theme, ui && ui.now);
     if (p.onChange) register(cv, ui, key, rect, p, () => {
-        if (ui) ui.activate(key, rect, () => p.onChange(!checked));
-        else p.onChange(!checked);
+        return ui ? ui.activate(key, rect, () => p.onChange(!checked)) : p.onChange(!checked);
     });
 }
 
@@ -119,8 +116,7 @@ function radio(cv, theme, rect, props, ui) {
     if (dot > 0.02) cv.circle(cx, cy, d * 0.18 * dot, colour(theme, 'onAccent', '#10243b'));
     overlay(cv, rect, s, ui, key, theme, ui && ui.now);
     if (p.onChange) register(cv, ui, key, rect, p, () => {
-        if (ui) ui.activate(key, rect, () => p.onChange(p.value));
-        else p.onChange(p.value);
+        return ui ? ui.activate(key, rect, () => p.onChange(p.value)) : p.onChange(p.value);
     });
 }
 
@@ -143,8 +139,7 @@ function segmentedControl(cv, theme, rect, props, ui) {
         text(cv, item.label, cell.x + cell.w / 2, cell.y, cell.h,
             item.disabled ? '#858d98' : selected ? colour(theme, 'onSurface', '#edf1f7') : mutedColour(theme), p);
         if (!item.disabled && p.onChange) register(cv, ui, itemKey, cell, item, () => {
-            if (ui) ui.activate(itemKey, cell, () => p.onChange(item.value));
-            else p.onChange(item.value);
+            return ui ? ui.activate(itemKey, cell, () => p.onChange(item.value)) : p.onChange(item.value);
         });
     });
 }
