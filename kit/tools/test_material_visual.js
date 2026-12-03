@@ -43,8 +43,8 @@ async function run(app, software, browser) {
         await page.locator('#stage').screenshot({ path: file, animations: 'disabled', timeout: 30000 });
         assert(fs.statSync(file).size > 10000, app + ' screenshot unexpectedly small');
         if (app === 'material_lab' && !software) {
-            const screen = await page.locator('#screen').boundingBox();
-            assert(screen, 'GPU screen bounds');
+            const stage = await page.locator('#stage').boundingBox();
+            assert(stage, 'GPU stage bounds');
             await waitFor(async () => {
                 const log = await page.locator('#log').textContent().catch(() => '');
                 return /display: renderer placement \{/.test(log || '');
@@ -71,8 +71,8 @@ async function run(app, software, browser) {
                 [137, 141], [137, 275], [345, 275], [671, 275], [1184, 275],
             ];
             for (const p of points) {
-                await page.mouse.click(screen.x + (pl.x + pl.ox + p[0] * pl.scale) * screen.width / 1920,
-                    screen.y + (pl.y + pl.oy + p[1] * pl.scale) * screen.height / 720);
+                await page.mouse.click(stage.x + (pl.x + pl.ox + p[0] * pl.scale) * stage.width / 1920,
+                    stage.y + (pl.y + pl.oy + p[1] * pl.scale) * stage.height / 720);
                 await sleep(300);
             }
             const touchStats = await page.evaluate(() => ({ down: window.__stagePointerDown, messages: window.__touchMessages }));
