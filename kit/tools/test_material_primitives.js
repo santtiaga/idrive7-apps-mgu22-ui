@@ -9,7 +9,7 @@ const { shape, state, motion } = M;
 assert.strictEqual(shape.radius('large'), 20);
 assert.strictEqual(shape.radius('full', { w: 60, h: 32 }), 16);
 assert.strictEqual(shape.surface({}, 'surfaceContainer'), shape.FALLBACK_SURFACES.surfaceContainer);
-assert.strictEqual(shape.morphRadius('small', 'large', 0.5), 14);
+assert.strictEqual(shape.morphRadius('sm', 'large', 0.5), 14);
 
 // State priority and disabled invariants.
 const store = new state.StateStore();
