@@ -1,1 +1,8 @@
-{ "name": "mgu-app-kit", "private": true, "type": "commonjs" }
+{
+  "name": "mgu-app-kit",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test:web:dtc": "node kit/tools/emu.js dtc_scanner"
+  }
+}
