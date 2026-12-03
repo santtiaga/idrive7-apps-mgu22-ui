@@ -498,7 +498,9 @@ class Canvas {
     text(str, x, y, size, c, opts) {
         opts = opts || {};
         const s = opts.literal ? String(str) : t(str);
-        const f = fonts.get(opts.font || 'label', size, s);
+        const requested = opts.font || 'label';
+        const family = (this.fontMap && this.fontMap[requested]) || requested;
+        const f = fonts.get(family, size, s);
         if (!f) return 0;
         c = rgba(c);
         const scale = size / f.size;
@@ -515,7 +517,8 @@ class Canvas {
     }
 
     textWidth(str, size, opts) {
-        const s = opts && opts.literal ? String(str) : t(str), f = fonts.get((opts && opts.font) || 'label', size, s);
+        const s = opts && opts.literal ? String(str) : t(str), requested = (opts && opts.font) || 'label';
+        const family = (this.fontMap && this.fontMap[requested]) || requested, f = fonts.get(family, size, s);
         return f ? fonts.measure(f, s) * (size / f.size) + ((opts && opts.spacing) || 0) * Math.max(0, s.length - 1) : 0;
     }
 

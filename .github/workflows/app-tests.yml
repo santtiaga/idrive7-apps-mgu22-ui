@@ -53,6 +53,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: node kit/tools/test_runtime.js
+      - run: node kit/tools/test_material_primitives.js
+      - run: node kit/tools/test_material_components.js
+      - run: node kit/tools/test_dtc_material_settings.js
+      - run: python3 kit/tools/build.py --preview-only material_lab
       - run: node kit/tools/test_carclock.js
       - run: node kit/tools/test_dids.js
       - run: node kit/tools/test_engine.js
@@ -75,6 +79,7 @@ jobs:
       - run: node kit/tools/test_car_gear.js
       - run: node kit/tools/test_dtc_idle.js
       - run: node kit/tools/test_faults_plausibility.js
+      - run: node kit/tools/test_m3_fonts.js
       - run: node kit/tools/test_dev_report.js
       - run: node kit/tools/test_dtc_texts.js
       - run: node kit/tools/test_signal_hunter.js
@@ -140,9 +145,12 @@ jobs:
         with:
           node-version: '8.16.2'
       - run: node --version
+      - run: node kit/tools/test_material_primitives.js
+      - run: node kit/tools/test_material_components.js
       - run: node kit/tools/test_car_gear.js
       - run: node kit/tools/test_dtc_idle.js
       - run: node kit/tools/test_faults_plausibility.js
+      - run: node kit/tools/test_m3_fonts.js
       - run: node kit/tools/test_dev_report.js
       - run: node kit/tools/test_signals_poll.js
       - run: node kit/tools/test_redline_dmegear.js

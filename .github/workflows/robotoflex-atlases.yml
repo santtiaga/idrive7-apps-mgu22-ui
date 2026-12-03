@@ -1,0 +1,58 @@
+name: Bake Roboto Flex atlases
+
+on:
+  push:
+    branches:
+      - feature/dtc-scanner-mgu22-visual
+    paths:
+      - 'kit/tools/bake_fonts.py'
+      - 'kit/tools/fonts/RobotoFlex*.ttf'
+      - '.github/workflows/robotoflex-atlases.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/dtc-scanner-mgu22-visual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install atlas rasterizer
+        run: python -m pip install --disable-pip-version-check Pillow==10.4.0
+      - name: Bake Roboto Flex families
+        run: python kit/tools/bake_fonts.py m3_label m3_bold m3_num
+      - name: Verify Latin and Cyrillic coverage
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          total_pixels = 0
+          for family in ('m3_label', 'm3_bold', 'm3_num'):
+              data = json.loads((Path('kit/runtime/fonts') / (family + '.json')).read_text())
+              assert data['family'] == family
+              for size in data['sizes']:
+                  glyphs = size['glyphs']
+                  for cp in (ord('A'), ord('Ж'), ord('ё'), ord('я'), ord('0')):
+                      assert str(cp) in glyphs, (family, size['size'], cp)
+                  total_pixels += size['atlasW'] * size['atlasH']
+          print('Roboto Flex atlas coverage: OK; total alpha atlas pixels:', total_pixels)
+          assert total_pixels <= 4500000, 'Roboto Flex atlases exceed the shared renderer texture budget'
+          PY
+      - name: Commit generated atlases
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git rm -f kit/runtime/fonts/m3_medium.json kit/runtime/fonts/m3_light.json || true
+          git add kit/runtime/fonts/m3_*.json
+          if git diff --cached --quiet; then
+            echo "Atlases are already current"
+            exit 0
+          fi
+          git commit -m "Bake Roboto Flex atlases for DTC Scanner"
+          git pull --rebase origin feature/dtc-scanner-mgu22-visual
+          git push

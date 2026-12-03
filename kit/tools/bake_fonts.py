@@ -20,9 +20,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'runtime', 'fonts')
 FONTDIR = os.environ.get('FONTDIR', '/usr/share/fonts/truetype/ubuntu')
 
-TEXT = ''.join(chr(c) for c in range(32, 127)) + '°μ│·–—…×±²³€↑↓→←✓✕'
+TEXT = ''.join(chr(c) for c in range(32, 127)) + '°μ│·–—…×±²³€↑↓→←✓✕№₽„“”«»‹›'
 DIGITS = '0123456789.,:-+%°/ ' + 'kmhKMHrpmbarpsiVNCFgsxµRPDSWLOT'
 GEAR = '0123456789NRPDSM-'
+# Roboto Flex includes Latin Extended and Cyrillic in each atlas, preventing the
+# runtime's legacy Cyrillic fallback from silently switching the typeface to Ubuntu.
+LATIN_EXT = ''.join(chr(c) for c in range(0x00A0, 0x0100))
+CYRILLIC = ''.join(chr(c) for c in range(0x0400, 0x0500))
+M3_TEXT = TEXT + LATIN_EXT + CYRILLIC
+M3_DIGITS = DIGITS + ''.join(chr(c) for c in list(range(65, 91)) + list(range(97, 123))) + LATIN_EXT + CYRILLIC
 
 FAMILIES = {
     # family: (file, variation(wdth,wght) or None, [(size, charset)])
@@ -32,16 +38,26 @@ FAMILIES = {
     'light': ('Ubuntu[wdth,wght].ttf', (85, 300), [(32, TEXT), (64, TEXT), (110, DIGITS)]),
     'gear':  ('Ubuntu[wdth,wght].ttf', (75, 700), [(200, GEAR), (300, GEAR)]),
     'gear_barlow': ('Barlow-SemiBold.ttf', None, [(200, GEAR), (300, GEAR)]),
+    # Roboto Flex variable axes: opsz, slnt, wdth, wght. Optical size is set per atlas size.
+    'm3_label': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 400), [(18, M3_TEXT), (32, M3_TEXT), (44, M3_TEXT)]),
+    'm3_bold': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 650), [(16, M3_TEXT), (24, M3_TEXT), (44, M3_TEXT)]),
+    'm3_num': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 92, 550), [(24, M3_DIGITS), (64, M3_DIGITS)]),
 }
 
 
 def load(fname, var, size):
-    f = ImageFont.truetype(os.path.join(FONTDIR, fname), size)
+    font_path = os.path.join(FONTDIR, fname)
+    if not os.path.isfile(font_path):
+        font_path = os.path.join(HERE, 'fonts', fname)
+    f = ImageFont.truetype(font_path, size)
     if var:
         try:
-            f.set_variation_by_axes(list(var))
-        except Exception as e:  # static font
-            print('  (no variations:', e, ')')
+            axes = list(var)
+            if len(axes) == 4:  # Roboto Flex: optical size follows the atlas size.
+                axes[0] = max(8, min(144, size))
+            f.set_variation_by_axes(axes)
+        except Exception as e:  # static font or incompatible Pillow/font build
+            raise RuntimeError('Cannot set variation axes for %s: %s' % (fname, e))
     return f
 
 

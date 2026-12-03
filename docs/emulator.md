@@ -18,9 +18,17 @@ node kit/tools/emu.js redline          # then open http://localhost:8077
 | `--port 8080` | another port (default 8077); several emulators can run at the same time |
 | `--bg hmi.png` | a 1920 x 720 screenshot of your head unit's screen, shown instead of the HMI frame the page draws: it shows where the app leaves the screen see-through (the home and back column, the status corner). A photo of the screen does not line up |
 | `--no-touch` | start with touch routing off (see [Touch routing](#touch-routing)) |
+| `--preview-only` | stage an offline preview without BMW's OAP SDK or an installable package |
 
 The server answers this computer only (127.0.0.1), and only pages it serves itself, because it
 can rebuild and restart apps.
+
+## DTC Scanner quick start
+
+For the DTC Scanner's browser test, run `npm run test:web:dtc` from the repository root. This uses `--preview-only`: it stages and runs the app without BMW's OAP SDK, and does not create an installable package.
+It starts the same live emulator with `dtc_scanner` selected. See
+[`apps/dtc_scanner/WEB_TEST.md`](../apps/dtc_scanner/WEB_TEST.md) for the DTC-specific
+demo mode, test coverage and the boundary between simulated diagnostics and real vehicle tests.
 
 ## What it is
 
