@@ -26,3 +26,37 @@ vehicle data.
 
 `shape.js`, `state.js` and `motion.js` are framework-free foundations. The next layer will add
 component drawing and feedback against the exact Recorder API, followed by isolated tests.
+
+## Component API
+
+```js
+const { MaterialUI } = require('../../kit/runtime/material');
+const material = new MaterialUI();
+
+// At the beginning of each draw frame:
+material.beginFrame(Date.now());
+material.resetFrame();
+material.drawButton(cv, theme, { x: 20, y: 20, w: 220, h: 52 }, {
+    key: 'scan', label: 'Scan', variant: 'filled', onClick: startScan,
+});
+// Equivalent methods: drawSwitch, drawCheckbox, drawRadio, drawSegmentedControl.
+// checked/value are controlled by the app; onChange reports the requested next value.
+```
+
+For native touch feedback, forward the renderer's touch phases from the app's existing
+`ctx.onTouch` hook (coordinates must be in the same logical canvas coordinate space as
+the component bounds):
+
+```js
+ctx.onTouch((phase, x, y) => material.pointerEvent(phase, x, y));
+```
+
+The handler returns true when a component owns the gesture. It then invokes that component's
+callback on a matching release. `Recorder.target` remains registered for iDrive controller
+activation and non-native input. Call `material.setFocused(key)` when the controller focus
+changes. Call `material.destroy()` when the screen is disposed.
+
+The UI controller does not create a timer. Call `beginFrame` from the app's existing frame
+callback while a press or ripple is animating; the next recorded frame updates the state layer,
+spring press response and ripple. In a static/software-only screen, feedback remains a brief
+state change on the next normal redraw.
