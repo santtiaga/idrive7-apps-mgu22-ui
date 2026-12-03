@@ -47,6 +47,7 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git rm -f kit/runtime/fonts/m3_medium.json kit/runtime/fonts/m3_light.json || true
           git add kit/runtime/fonts/m3_*.json
           if git diff --cached --quiet; then
             echo "Atlases are already current"
