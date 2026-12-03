@@ -55,6 +55,9 @@ components.segmentedControl(cv2, theme, rect, {
     onChange: (v) => { segmentValue = v; },
 }, ui);
 assert.strictEqual(cv2.targets.length, 5);
+assert.strictEqual(ui.animate('probe', 1, 0), 0);
+ui.beginFrame(1516);
+assert(ui.animate('probe', 1, 0) > 0);
 cv2.targets[0][4](); assert.strictEqual(switchValue, true);
 cv2.targets[1][4](); assert.strictEqual(checkboxValue, true);
 cv2.targets[2][4](); assert.strictEqual(radioValue, 'diesel');
