@@ -34,7 +34,14 @@ function radius(name, bounds) {
 }
 function surface(theme, role) {
     const t = theme || {};
-    return t[role] || FALLBACK_SURFACES[role] || t.surfaceContainer || FALLBACK_SURFACES.surfaceContainer;
+    const legacy = {
+        surface: t.bg, surfaceDim: t.bg, surfaceBright: t.panelTop,
+        surfaceContainerLowest: t.bg, surfaceContainerLow: t.panelBottom,
+        surfaceContainer: t.panelBottom, surfaceContainerHigh: t.panelTop,
+        surfaceContainerHighest: t.panelTop, surfaceVariant: t.track,
+        inverseSurface: t.text,
+    };
+    return t[role] || legacy[role] || FALLBACK_SURFACES[role] || FALLBACK_SURFACES.surfaceContainer;
 }
 function tonalPalette(theme) {
     const out = {};
