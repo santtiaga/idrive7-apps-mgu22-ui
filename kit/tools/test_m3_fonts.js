@@ -2,7 +2,7 @@
 /* Runtime-level coverage for the DTC Scanner's opt-in Roboto Flex font map. */
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
 const fonts = require('../runtime/fonts');
-const { Recorder } = require('../runtime/record');
+const { Recorder, atlasList } = require('../runtime/record');
 
 const samples = [
     { key: 'label', family: 'm3_label', size: 32, text: 'Fault Scanner — Ошибка: Ёжик' },
@@ -17,6 +17,7 @@ samples.forEach((s, i) => {
     assert(fonts.has(s.family), 'missing atlas family ' + s.family);
     const atlas = fonts.get(s.family, s.size, s.text);
     assert(atlas, 'cannot load ' + s.family);
+    assert(atlas.family === s.family, 'Cyrillic fallback changed family for ' + s.family + ': ' + atlas.family);
     for (const ch of s.text) {
         const cp = ch.codePointAt(0);
         assert(atlas.glyphs[cp], s.family + ' missing U+' + cp.toString(16));
@@ -25,5 +26,6 @@ samples.forEach((s, i) => {
     const drawn = rec.text(s.text, 20, 50 + i * 36, s.size, '#ffffff', { font: s.key });
     assert(measured > 0 && Math.abs(measured - drawn) < 0.01, s.family + ' measure/draw mismatch');
 });
-assert(rec.atlases.size === 3, 'font map did not resolve to three distinct Roboto Flex atlases');
+const usedFamilies = atlasList.filter(a => rec.atlases.has(a.id)).map(a => a.f.family);
+samples.forEach(s => assert(usedFamilies.indexOf(s.family) >= 0, 'font map did not use ' + s.family + ': ' + usedFamilies.join(', ')));
 console.log('Roboto Flex runtime: 3 atlas families, Latin/Cyrillic glyphs, measurement and draw OK');
