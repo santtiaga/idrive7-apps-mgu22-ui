@@ -32,6 +32,13 @@ class MaterialUI {
         const spring = this.pressSprings.get(String(key));
         return spring ? spring.value : 0;
     }
+    animate(key, target, initial) {
+        const id = 'value:' + String(key);
+        let spring = this.pressSprings.get(id);
+        if (!spring) { spring = new Spring(initial == null ? target : initial, { frequency: 16 }); this.pressSprings.set(id, spring); }
+        spring.setTarget(target);
+        return spring.value;
+    }
     _pressSpring(key) {
         const id = String(key);
         let spring = this.pressSprings.get(id);
