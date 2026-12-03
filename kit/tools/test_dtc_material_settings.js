@@ -33,7 +33,8 @@ assert.strictEqual((panel.match(/material\.drawSegmentedControl\(/g) || []).leng
 assert(panel.indexOf("settings.set(key, value, 'user')") >= 0, 'changes use the existing user settings/history path');
 assert(panel.indexOf("key: 'settings:close'") >= 0, 'panel has a Material close action');
 assert(!/doScan|doClear|new Diag|diag\.functional/.test(panel), 'settings presentation does not invoke diagnostic operations');
-assert(source.indexOf("ui.onClick('BTN_SETTINGS', () => { settingsOpen = true; changed(); });") >= 0, 'existing Settings action opens the in-app panel');
+assert(source.indexOf("key: 'open-settings', label: 'Settings'") >= 0, 'Material canvas action opens the in-app panel');
+assert(source.indexOf("ctx.hideButton('BTN_SETTINGS')") >= 0, 'generic HMI Settings action is hidden to avoid competing handlers');
 assert(source.indexOf('if (settingsOpen && cv.own)') >= 0, 'custom panel is restricted to the native-owned interactive canvas path');
 
 process.stdout.write('DTC Scanner Material settings: OK\n');
