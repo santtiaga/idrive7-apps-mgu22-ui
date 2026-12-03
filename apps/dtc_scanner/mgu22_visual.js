@@ -61,9 +61,11 @@ function surface(cv, t, rect, options) {
     if (elevation > 0) {
         cv.roundRect(x + 1, y + elevation, w - 2, h, r, withAlpha('#000000', 0.12 + elevation * 0.035));
     }
-    cv.roundRect(x, y, w, h, r, edge || fill);
-    if (edge) cv.roundRect(x + 1, y + 1, w - 2, h - 2, Math.max(0, r - 1), fill);
-    else cv.roundRect(x, y, w, h, r, fill);
+    // Paint the surface once, then draw a true outline. Building the border
+    // from two filled rounded rectangles leaves a second antialiased contour
+    // where their edge coverages overlap (most visible on large summary cards).
+    cv.roundRect(x, y, w, h, r, fill);
+    if (edge) cv.strokeRoundRect(x, y, w, h, r, 1, edge);
 
     // No inset highlight: it produced a second, reversed contour on rounded surfaces.
     if (o.accent) {
