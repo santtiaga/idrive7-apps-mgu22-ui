@@ -918,7 +918,7 @@ mgu.run({
         ctx.onLayout(changed);           // (it draws only on changes: a new layout is one)
         // MaterialUI owns only gestures that begin on one of its registered controls.
         // All other taps, scrolling and native controller targets stay with MGU.
-        ctx.onTouch((phase, x, y) => {
+        if (ctx.onTouch) ctx.onTouch((phase, x, y) => {
             const handled = material.pointerEvent(phase, x, y);
             if (handled) changed();
             return handled;
