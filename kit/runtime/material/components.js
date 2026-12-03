@@ -3,7 +3,14 @@
 const { radius, surface, clamp } = require('./shape');
 const feedback = require('./feedback');
 
-function colour(theme, key, fallback) { return (theme && theme[key]) || fallback; }
+function colour(theme, key, fallback) {
+    const t = theme || {};
+    const aliases = {
+        onSurface: 'text', onSurfaceVariant: 'dim', onAccent: 'bg',
+        outline: 'panelEdge', outlineVariant: 'panelEdge',
+    };
+    return t[key] || (aliases[key] && t[aliases[key]]) || fallback;
+}
 function text(cv, label, x, y, h, color, opts) {
     if (label == null || label === '') return;
     const size = (opts && opts.textSize) || Math.min(22, h * 0.42);
@@ -45,7 +52,7 @@ function button(cv, theme, rect, props, ui) {
     const fg = colour(theme, 'onSurface', '#edf1f7'), muted = colour(theme, 'onSurfaceVariant', '#b8c2d1');
     const disabled = s.disabled, fill = variant === 'filled' ? accent :
         variant === 'tonal' ? surface(theme, 'surfaceContainerHighest') :
-        variant === 'outlined' ? 'transparent' : 'transparent';
+        variant === 'outlined' ? '#00000000' : '#00000000';
     const ink = disabled ? '#8b929c' : variant === 'filled' ? onAccent : variant === 'tonal' ? fg : variant === 'outlined' ? fg : accent;
     const edge = variant === 'outlined' ? colour(theme, 'outline', '#727d8b') : null;
     const press = ui ? ui.pressProgress(key) : (s.pressed ? 1 : 0);
@@ -87,7 +94,7 @@ function checkbox(cv, theme, rect, props, ui) {
     const p = props || {}, key = p.key || 'checkbox', s = stateOf(ui, key, p), checked = !!p.checked;
     const size = Math.min(rect.h * 0.62, rect.w, 30), x = rect.x + (rect.w - size) / 2, y = rect.y + (rect.h - size) / 2;
     const r = Math.min(5, size * 0.2), accent = colour(theme, 'accent', '#8ab4f8');
-    frame(cv, { x, y, w: size, h: size }, checked ? accent : 'transparent',
+    frame(cv, { x, y, w: size, h: size }, checked ? accent : '#00000000',
         s.disabled ? '#737b86' : checked ? accent : colour(theme, 'outline', '#8793a2'), r, 2);
     const mark = ui ? ui.animate(key + ':check', checked ? 1 : 0, checked ? 1 : 0) : (checked ? 1 : 0);
     if (mark > 0.02) {
@@ -106,7 +113,7 @@ function radio(cv, theme, rect, props, ui) {
     const p = props || {}, key = p.key || 'radio', s = stateOf(ui, key, p), checked = !!p.checked;
     const d = Math.min(rect.h * 0.62, rect.w, 30), cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
     const accent = colour(theme, 'accent', '#8ab4f8');
-    cv.circle(cx, cy, d / 2, checked ? accent : 'transparent');
+    cv.circle(cx, cy, d / 2, checked ? accent : '#00000000');
     cv.arc(cx, cy, d / 2 - 1, d / 2 + 1, 0, 360, s.disabled ? '#737b86' : checked ? accent : colour(theme, 'outline', '#8793a2'));
     const dot = ui ? ui.animate(key + ':dot', checked ? 1 : 0, checked ? 1 : 0) : (checked ? 1 : 0);
     if (dot > 0.02) cv.circle(cx, cy, d * 0.18 * dot, colour(theme, 'onAccent', '#10243b'));
