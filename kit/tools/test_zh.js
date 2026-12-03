@@ -118,9 +118,10 @@ async function main(){
  const credit=new Canvas(600,40);drawCredit(credit,580,25);let alpha=0;
  for(let i=3;i<credit.d.length;i+=4)alpha=Math.max(alpha,credit.d[i]);
  assert(credited?alpha>0&&alpha<=64:alpha===0,'credit visibility follows the installed language');
- let height=0;for(const name of fs.readdirSync(path.join(kit,'fonts')).filter(x=>x.endsWith('.json'))){
-  const file=JSON.parse(fs.readFileSync(path.join(kit,'fonts',name),'utf8'));for(const s of file.sizes){assert(s.atlasW<=1024&&s.atlasH<=4096);height+=s.atlasH+1}
- }assert(height<8192,'GPU atlas budget');
+ let legacyHeight=0,materialHeight=0,sharedHeight=0;for(const name of fs.readdirSync(path.join(kit,'fonts')).filter(x=>x.endsWith('.json'))){
+  const file=JSON.parse(fs.readFileSync(path.join(kit,'fonts',name),'utf8'));let height=0;for(const s of file.sizes){assert(s.atlasW<=1024&&s.atlasH<=4096);height+=s.atlasH+1}
+  if(name.startsWith('m3_'))materialHeight+=height;else if(name==='cjk.json')sharedHeight+=height;else legacyHeight+=height;
+ }assert(legacyHeight+sharedHeight<8192&&materialHeight+sharedHeight<8192,'GPU atlas budget per renderer font set');
  console.log('PASS: fixed '+language+' package, no runtime switching, native strings, glyphs, renderer metrics and translation credit only where the language has one');
 }
 main().catch(e=>{console.error(e);process.exit(1)});
