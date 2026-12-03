@@ -104,10 +104,10 @@ async function run(app, software, browser) {
             const appLog = await page.locator('#log').textContent().catch(() => '');
             process.stdout.write('Material Lab app log:\\n' + appLog + '\\n');
             process.stdout.write('Material Lab picker visible: ' + await page.locator('#picker').evaluate((e) => !e.hidden) + '\\n');
-            assert(interactionsObserved, 'all five Material components activated; see app log above');
             const interactive = path.join(out, 'material_lab-gpu-interactions.png');
             await page.locator('#stage').screenshot({ path: interactive, animations: 'disabled' });
             assert(fs.statSync(interactive).size > 10000, 'interactive screenshot unexpectedly small');
+            assert(interactionsObserved, 'all five Material components activated; see app log above');
         }
         process.stdout.write('visual smoke OK: ' + app + (software ? ' / software surface' : ' / GPU renderer') + '\n');
     } finally {
