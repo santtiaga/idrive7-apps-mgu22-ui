@@ -45,12 +45,17 @@ async function run(app, software, browser) {
         if (app === 'material_lab' && !software) {
             const screen = await page.locator('#screen').boundingBox();
             assert(screen, 'GPU screen bounds');
+            const placeText = await page.locator('#rconn').textContent();
+            const place = /place\\s+(-?\\d+),(-?\\d+)\\s+(\\d+)x(\\d+)/.exec(placeText || '');
+            assert(place, 'renderer placement is available: ' + placeText);
+            const ox = Number(place[1]), oy = Number(place[2]);
             const points = [
-                [137, 141], [137, 275], [345, 275], [671, 275], [1081, 275],
+                [137, 141], [137, 275], [345, 275], [671, 275], [1184, 275],
             ];
             for (const p of points) {
-                await page.mouse.click(screen.x + p[0] * screen.width / 1920, screen.y + p[1] * screen.height / 720);
-                await sleep(220);
+                await page.mouse.click(screen.x + (ox + p[0]) * screen.width / 1920,
+                    screen.y + (oy + p[1]) * screen.height / 720);
+                await sleep(300);
             }
             const interactive = path.join(out, 'material_lab-gpu-interactions.png');
             await page.locator('#stage').screenshot({ path: interactive, animations: 'disabled' });
