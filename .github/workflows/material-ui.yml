@@ -1,0 +1,35 @@
+name: Material Expressive UI
+
+on:
+  push:
+    branches:
+      - feature/material-expressive-ui
+    paths:
+      - 'kit/runtime/material/**'
+      - 'kit/tools/test_material_*.js'
+      - '.github/workflows/material-ui.yml'
+  pull_request:
+    paths:
+      - 'kit/runtime/material/**'
+      - 'kit/tools/test_material_*.js'
+      - '.github/workflows/material-ui.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  material-runtime:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['8.16.2', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Material primitives
+        run: node kit/tools/test_material_primitives.js
+      - name: Material components and feedback
+        run: node kit/tools/test_material_components.js
