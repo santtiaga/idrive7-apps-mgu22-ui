@@ -5,4 +5,8 @@ module.exports = {
     shape: require('./shape'),
     state: require('./state'),
     motion: require('./motion'),
+    feedback: require('./feedback'),
+    components: require('./components'),
+    ui: require('./ui'),
+    MaterialUI: require('./ui').MaterialUI,
 };
