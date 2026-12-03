@@ -83,7 +83,7 @@ mgu.run({
             cv.text('Comfort', 540, 280, 17, t.onSurfaceVariant);
             material.drawRadio(cv, t, { x: 630, y: 240, w: 82, h: 70 }, {
                 key: 'radio-sport', value: 'sport', checked: radioValue === 'sport',
-                onChange: (v) => { radioValue = v; redraw(); },
+                onChange: (v) => { radioValue = v; log.info('radio ' + v); redraw(); },
             });
             cv.text('Sport', 712, 280, 17, t.onSurfaceVariant);
 
