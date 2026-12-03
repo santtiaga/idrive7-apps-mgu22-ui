@@ -47,14 +47,14 @@ async function run(app, software, browser) {
             assert(screen, 'GPU screen bounds');
             await waitFor(async () => {
                 const log = await page.locator('#log').textContent().catch(() => '');
-                return /display: renderer placement \\{/.test(log || '');
+                return /display: renderer placement \{/.test(log || '');
             }, 15000, 'actual display placement in emulator log');
             const logText = await page.locator('#log').textContent();
-            const placement = /display: renderer placement (\\{[^\\n]+\\})/.exec(logText || '');
+            const placement = /display: renderer placement (\{[^\n]+\})/.exec(logText || '');
             assert(placement, 'actual display placement is available in app log');
             const pl = JSON.parse(placement[1]);
             assert(pl && isFinite(pl.scale) && isFinite(pl.ox) && isFinite(pl.oy), 'valid renderer transform: ' + placement[1]);
-            process.stdout.write('Material Lab touch transform: ' + JSON.stringify(pl) + '\\n');
+            process.stdout.write('Material Lab touch transform: ' + JSON.stringify(pl) + '\n');
             await page.evaluate(() => {
                 window.__stagePointerDown = 0;
                 window.__touchMessages = [];
