@@ -45,11 +45,16 @@ async function run(app, software, browser) {
         if (app === 'material_lab' && !software) {
             const screen = await page.locator('#screen').boundingBox();
             assert(screen, 'GPU screen bounds');
-            const placeText = await page.locator('#rconn').textContent();
-            const place = /place\s+(-?\d+),(-?\d+)\s+(\d+)x(\d+)/.exec(placeText || '');
-            assert(place, 'renderer placement is available: ' + placeText);
-            const ox = Number(place[1]), oy = Number(place[2]);
-            process.stdout.write('Material Lab touch placement: ' + placeText + '\\n');
+            await waitFor(async () => {
+                const log = await page.locator('#log').textContent().catch(() => '');
+                return /display: renderer placement \\{/.test(log || '');
+            }, 15000, 'actual display placement in emulator log');
+            const logText = await page.locator('#log').textContent();
+            const placement = /display: renderer placement (\\{[^\\n]+\\})/.exec(logText || '');
+            assert(placement, 'actual display placement is available in app log');
+            const pl = JSON.parse(placement[1]);
+            assert(pl && isFinite(pl.scale) && isFinite(pl.ox) && isFinite(pl.oy), 'valid renderer transform: ' + placement[1]);
+            process.stdout.write('Material Lab touch transform: ' + JSON.stringify(pl) + '\\n');
             await page.evaluate(() => {
                 window.__stagePointerDown = 0;
                 window.__touchMessages = [];
@@ -66,8 +71,8 @@ async function run(app, software, browser) {
                 [137, 141], [137, 275], [345, 275], [671, 275], [1184, 275],
             ];
             for (const p of points) {
-                await page.mouse.click(screen.x + (ox + p[0]) * screen.width / 1920,
-                    screen.y + (oy + p[1]) * screen.height / 720);
+                await page.mouse.click(screen.x + (pl.x + pl.ox + p[0] * pl.scale) * screen.width / 1920,
+                    screen.y + (pl.y + pl.oy + p[1] * pl.scale) * screen.height / 720);
                 await sleep(300);
             }
             const touchStats = await page.evaluate(() => ({ down: window.__stagePointerDown, messages: window.__touchMessages }));
