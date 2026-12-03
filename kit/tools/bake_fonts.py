@@ -39,11 +39,9 @@ FAMILIES = {
     'gear':  ('Ubuntu[wdth,wght].ttf', (75, 700), [(200, GEAR), (300, GEAR)]),
     'gear_barlow': ('Barlow-SemiBold.ttf', None, [(200, GEAR), (300, GEAR)]),
     # Roboto Flex variable axes: opsz, slnt, wdth, wght. Optical size is set per atlas size.
-    'm3_label': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 400), [(14, M3_TEXT), (18, M3_TEXT), (24, M3_TEXT), (32, M3_TEXT), (44, M3_TEXT)]),
-    'm3_medium': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 500), [(18, M3_TEXT), (24, M3_TEXT), (32, M3_TEXT), (44, M3_TEXT)]),
-    'm3_bold': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 650), [(16, M3_TEXT), (20, M3_TEXT), (24, M3_TEXT), (32, M3_TEXT), (44, M3_TEXT), (64, M3_TEXT)]),
-    'm3_light': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 300), [(24, M3_TEXT), (32, M3_TEXT), (64, M3_TEXT), (110, M3_TEXT)]),
-    'm3_num': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 92, 550), [(32, M3_DIGITS), (40, M3_DIGITS), (64, M3_DIGITS), (96, M3_DIGITS), (150, M3_DIGITS)]),
+    'm3_label': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 400), [(18, M3_TEXT), (32, M3_TEXT), (44, M3_TEXT)]),
+    'm3_bold': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 100, 650), [(16, M3_TEXT), (24, M3_TEXT), (44, M3_TEXT)]),
+    'm3_num': ('RobotoFlex[opsz,slnt,wdth,wght].ttf', (14, 0, 92, 550), [(24, M3_DIGITS), (64, M3_DIGITS)]),
 }
 
 

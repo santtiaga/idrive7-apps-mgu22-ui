@@ -122,7 +122,7 @@ class Display {
         const canvasScreens = (spec.screens || []).filter((s) => s.kind === 'canvas');
         this.screen = canvasScreens[0] || null;
         this.fontMap = this.screen && this.screen.materialExpressive ? {
-            label: 'm3_label', bold: 'm3_bold', light: 'm3_light', num: 'm3_num',
+            label: 'm3_label', bold: 'm3_bold', light: 'm3_label', num: 'm3_num',
         } : null;
         if (!this.screen) return;
         this.ui.onVisible((name, v) => {
