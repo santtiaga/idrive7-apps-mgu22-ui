@@ -65,11 +65,7 @@ function surface(cv, t, rect, options) {
     if (edge) cv.roundRect(x + 1, y + 1, w - 2, h - 2, Math.max(0, r - 1), fill);
     else cv.roundRect(x, y, w, h, r, fill);
 
-    if (o.highlight !== false && h > 8) {
-        const inset = edge ? 2 : 1;
-        cv.roundRect(x + inset, y + inset, w - inset * 2, Math.min(3, h - inset * 2),
-            Math.max(1, r - inset), withAlpha('#ffffff', 0.025));
-    }
+    // No inset highlight: it produced a second, reversed contour on rounded surfaces.
     if (o.accent) {
         const aw = Math.max(1, Math.min(o.accentWidth || 4, w));
         cv.roundRect(x, y + 2, aw, Math.max(0, h - 4), Math.min(aw / 2, r), o.accent);
