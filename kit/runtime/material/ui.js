@@ -1,6 +1,7 @@
 'use strict';
 
 const { StateStore } = require('./state');
+const { Spring } = require('./motion');
 const components = require('./components');
 
 /**
@@ -15,11 +16,28 @@ class MaterialUI {
         this.rects = new Map();
         this.ripples = new Map();
         this.now = 0;
+        this.lastFrameAt = null;
+        this.pressSprings = new Map();
         this.pressedKey = null;
         this.pointer = { x: 0, y: 0, down: false };
         this.rippleDuration = o.rippleDuration || 420;
     }
-    beginFrame(now) { this.now = typeof now === 'number' ? now : Date.now(); }
+    beginFrame(now) {
+        this.now = typeof now === 'number' ? now : Date.now();
+        const dt = this.lastFrameAt == null ? 0 : Math.max(0, Math.min(0.05, (this.now - this.lastFrameAt) / 1000));
+        this.lastFrameAt = this.now;
+        this.pressSprings.forEach((spring) => spring.update(dt));
+    }
+    pressProgress(key) {
+        const spring = this.pressSprings.get(String(key));
+        return spring ? spring.value : 0;
+    }
+    _pressSpring(key) {
+        const id = String(key);
+        let spring = this.pressSprings.get(id);
+        if (!spring) { spring = new Spring(0, { frequency: 24 }); this.pressSprings.set(id, spring); }
+        return spring;
+    }
     getState(key) { return this.states.get(key); }
     setState(key, patch) { return this.states.set(key, patch); }
     setFocused(key) {
@@ -40,11 +58,11 @@ class MaterialUI {
         if (phase === 1) {
             this.pointer.down = true;
             this.pressedKey = hit ? hit[0] : null;
-            if (hit) this.states.set(hit[0], { pressed: true });
+            if (hit) { this.states.set(hit[0], { pressed: true }); this._pressSpring(hit[0]).setTarget(1); }
         } else if (phase === 2 && this.pointer.down) {
-            if (this.pressedKey) this.states.set(this.pressedKey, { pressed: !!(hit && hit[0] === this.pressedKey) });
+            if (this.pressedKey) { const active = !!(hit && hit[0] === this.pressedKey); this.states.set(this.pressedKey, { pressed: active }); this._pressSpring(this.pressedKey).setTarget(active ? 1 : 0); }
         } else if (phase === 3) {
-            if (this.pressedKey) this.states.set(this.pressedKey, { pressed: false });
+            if (this.pressedKey) { this.states.set(this.pressedKey, { pressed: false }); this._pressSpring(this.pressedKey).setTarget(0); }
             this.pressedKey = null;
             this.pointer.down = false;
         }
@@ -67,7 +85,7 @@ class MaterialUI {
     drawRadio(cv, theme, rect, props) { components.radio(cv, theme, rect, props, this); }
     drawSegmentedControl(cv, theme, rect, props) { components.segmentedControl(cv, theme, rect, props, this); }
     resetFrame() { this.rects.clear(); }
-    destroy() { this.states.clear(); this.rects.clear(); this.ripples.clear(); this.pressedKey = null; }
+    destroy() { this.states.clear(); this.rects.clear(); this.ripples.clear(); this.pressSprings.clear(); this.pressedKey = null; this.lastFrameAt = null; }
 }
 
 module.exports = { MaterialUI };
