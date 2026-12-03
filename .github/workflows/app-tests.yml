@@ -144,6 +144,8 @@ jobs:
         with:
           node-version: '8.16.2'
       - run: node --version
+      - run: node kit/tools/test_material_primitives.js
+      - run: node kit/tools/test_material_components.js
       - run: node kit/tools/test_car_gear.js
       - run: node kit/tools/test_dtc_idle.js
       - run: node kit/tools/test_faults_plausibility.js
