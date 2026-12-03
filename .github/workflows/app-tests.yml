@@ -53,6 +53,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: node kit/tools/test_runtime.js
+      - run: node kit/tools/test_material_primitives.js
+      - run: node kit/tools/test_material_components.js
       - run: node kit/tools/test_carclock.js
       - run: node kit/tools/test_dids.js
       - run: node kit/tools/test_engine.js
