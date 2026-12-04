@@ -191,7 +191,8 @@ function drawPanel(cv, t, x, y, w, h, title) {
         if (last) cv.quad([[sx, y], [sx + sw, y], [sx + sw - 8, y + 5], [sx, y + 5]], c);
         else cv.fillRect(sx, y, sw, 5, c);
     });
-    cv.fillRect(x + BW + 2, y + 2, w - BW - 2, 1.5, withAlpha('#ffffff', 0.9));
+    // No pale top inset: the former white rule sat above the panel title and
+    // looked like a reversed contour on every DTC summary card.
     if (title) cv.text(String(title), x + 18, y + 42, 26, t.text, { font: 'bold' });
 }
 
