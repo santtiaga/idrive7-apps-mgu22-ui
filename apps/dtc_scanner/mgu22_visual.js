@@ -88,7 +88,9 @@ function panel(cv, t, x, y, w, h, title) {
     x = Math.round(x); y = Math.round(y); w = Math.round(w);
     h = Math.round(h + (y + h >= 500 && cv.extra ? cv.extra : 0));
     const r = Math.min(20, Math.floor(h / 2), Math.floor(w / 2));
-    surface(cv, t, { x, y, w, h }, { role: 'surfaceContainer', radius: r, elevation: 2, outlineRole: 'outlineVariant' });
+    // Panel cards use a clean tonal edge. The 1 px inset outline on this large
+    // rounded surface reads as a second, inverted highlight above the title.
+    surface(cv, t, { x, y, w, h }, { role: 'surfaceContainer', radius: r, elevation: 0, outline: false });
 
     if (title) {
         cv.roundRect(x + 16, y + 17, 5, 20, 2.5, t.primary || t.accent);
